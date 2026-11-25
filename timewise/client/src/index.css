@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 248 249 251;
+  --surface: 255 255 255;
+  --subtle: 243 244 247;
+  --line: 229 231 236;
+  --ink: 17 24 39;
+  --muted: 107 114 128;
+  --brand: 79 70 229;
+  --brand-soft: 238 240 255;
+}
+.dark {
+  --bg: 11 13 18;
+  --surface: 20 23 31;
+  --subtle: 28 32 42;
+  --line: 40 45 58;
+  --ink: 236 238 243;
+  --muted: 148 156 172;
+  --brand: 129 140 248;
+  --brand-soft: 30 33 60;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg font-sans text-ink antialiased;
+  overflow-x: hidden;
+  transition: background-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+* { @apply border-line; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface shadow-card transition-colors; }
+  .btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand text-white hover:opacity-90 dark:text-bg; }
+  .btn-ghost { @apply btn text-muted hover:bg-subtle hover:text-ink; }
+  .btn-outline { @apply btn border border-line bg-surface text-ink hover:bg-subtle; }
+  .input { @apply min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20 sm:min-h-[40px] sm:text-sm; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+  .section-title { @apply text-sm font-semibold tracking-tight; }
+}
+
+/* FullCalendar theming through our variables */
+.fc { --fc-border-color: rgb(var(--line)); --fc-page-bg-color: rgb(var(--surface)); --fc-neutral-bg-color: rgb(var(--subtle)); --fc-today-bg-color: rgb(var(--brand) / .08); --fc-event-border-color: transparent; font-size: 13px; }
+.fc .fc-toolbar-title { font-size: 1rem; font-weight: 600; }
+.fc .fc-button { background: rgb(var(--surface)); border-color: rgb(var(--line)); color: rgb(var(--ink)); box-shadow: none !important; }
+.fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active { background: rgb(var(--brand)); border-color: rgb(var(--brand)); color: #fff; }
+
+/* Scroll bars */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
