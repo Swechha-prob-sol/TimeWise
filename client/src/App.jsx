@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { QuickAddProvider } from './context/QuickAddContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
+import { SaveStatusProvider } from './context/SaveStatusContext.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import { Spinner } from './components/ui/States.jsx';
 
@@ -27,7 +28,9 @@ function Protected() {
   return (
     <NotificationProvider>
       <QuickAddProvider>
-        <AppLayout />
+        <SaveStatusProvider>
+          <AppLayout />
+        </SaveStatusProvider>
       </QuickAddProvider>
     </NotificationProvider>
   );

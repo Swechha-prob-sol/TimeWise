@@ -71,15 +71,17 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <FileText className="h-6 w-6 text-brand" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Notes & Quick Reminders</h1>
+            <FileText className="h-6 w-6 text-indigo-500" />
+            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+              Notes & Quick Reminders
+            </h1>
           </div>
-          <p className="text-xs text-muted sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Capture sudden ideas, link them to goals, and seamlessly convert them into active targets.
           </p>
         </div>
@@ -91,7 +93,7 @@ export default function NotesPage() {
       </div>
 
       {/* Search */}
-      <div className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line">
+      <div className="clay-card flex items-center gap-3 p-3.5">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <input
@@ -99,10 +101,10 @@ export default function NotesPage() {
             placeholder="Search notes and ideas..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input !h-8 !pl-8 !text-xs"
+            className="input !min-h-[36px] !pl-8 !text-xs"
           />
         </div>
-        <p className="text-xs text-muted whitespace-nowrap">
+        <p className="text-xs font-semibold text-muted whitespace-nowrap">
           {notes.length} note{notes.length !== 1 ? 's' : ''}
         </p>
       </div>
@@ -114,9 +116,12 @@ export default function NotesPage() {
       {!loading && notes.length === 0 && (
         <EmptyState
           title="No notes found"
-          body={search ? 'No notes match your search term.' : 'Write down your first note or idea!'}
-          actionLabel="Create Note"
-          onAction={() => setCreateModalOpen(true)}
+          hint={search ? 'No notes match your search term.' : 'Write down your first note or idea!'}
+          action={
+            <button className="btn-primary mt-3" onClick={() => setCreateModalOpen(true)}>
+              Create Note
+            </button>
+          }
         />
       )}
 
@@ -125,17 +130,17 @@ export default function NotesPage() {
         {notes.map((note) => (
           <div
             key={note.id}
-            className={`card relative flex flex-col justify-between p-4 transition hover:border-brand/50 ${
-              note.pinned ? 'ring-2 ring-brand/30 shadow-md' : ''
+            className={`clay-card-interactive relative flex flex-col justify-between p-4 sm:p-5 ${
+              note.pinned ? 'ring-2 ring-indigo-500/40' : ''
             }`}
           >
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="text-base font-bold text-ink line-clamp-1">{note.title || 'Untitled Note'}</h2>
                 <button
                   onClick={() => handleTogglePin(note)}
                   className={`h-7 w-7 rounded-lg p-1.5 transition ${
-                    note.pinned ? 'text-brand bg-brand-soft' : 'text-muted hover:bg-subtle'
+                    note.pinned ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' : 'text-muted hover:bg-subtle'
                   }`}
                   title={note.pinned ? 'Unpin' : 'Pin to top'}
                 >
@@ -148,10 +153,10 @@ export default function NotesPage() {
               </p>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-line space-y-2">
+            <div className="mt-4 pt-3 border-t border-line/50 space-y-2.5">
               {note.goal_title && (
-                <div className="flex items-center gap-1.5 text-[11px] text-muted">
-                  <Link className="h-3 w-3 text-brand" />
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
+                  <Link className="h-3 w-3 text-indigo-500" />
                   <span className="truncate">Linked: {note.goal_title}</span>
                 </div>
               )}
@@ -161,7 +166,7 @@ export default function NotesPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleConvertToTask(note)}
-                    className="btn-ghost !h-7 !px-2 !text-[11px]"
+                    className="btn-ghost !min-h-[28px] !px-2 !text-[11px]"
                     title="Convert note into task"
                   >
                     <CheckSquare className="h-3 w-3 text-emerald-500" />
@@ -169,10 +174,10 @@ export default function NotesPage() {
                   </button>
                   <button
                     onClick={() => handleConvertToGoal(note)}
-                    className="btn-ghost !h-7 !px-2 !text-[11px]"
+                    className="btn-ghost !min-h-[28px] !px-2 !text-[11px]"
                     title="Convert note into goal"
                   >
-                    <Target className="h-3 w-3 text-brand" />
+                    <Target className="h-3 w-3 text-indigo-500" />
                     <span>To Goal</span>
                   </button>
                 </div>
@@ -180,14 +185,14 @@ export default function NotesPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setEditingNote(note)}
-                    className="btn-ghost !h-7 !w-7 !p-0"
+                    className="btn-ghost !min-h-[28px] !w-7 !p-0"
                     title="Edit"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(note)}
-                    className="btn-ghost !h-7 !w-7 !p-0 text-red-400 hover:text-red-500"
+                    className="btn-ghost !min-h-[28px] !w-7 !p-0 text-red-400 hover:text-red-500"
                     title="Delete"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -305,7 +310,7 @@ function NoteEditorModal({ initialNote, goals, onClose, onSaved }) {
           </select>
         </div>
 
-        <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+        <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
           <input
             type="checkbox"
             checked={pinned}

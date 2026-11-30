@@ -15,7 +15,7 @@ export const registerSchema = z.object({
   name: z.string().trim().min(1).max(80),
   email: z.string().trim().email().max(200),
   password: z.string().min(8, 'At least 8 characters').max(128),
-  timezone: timezone.default('UTC'),
+  timezone: timezone.default('Asia/Kolkata'),
 });
 
 export const loginSchema = z.object({
@@ -119,4 +119,23 @@ export const rescheduleSchema = z.object({
   id: id,
   start: instant,
   end: instant.optional(),
+});
+
+export const smartAddParseSchema = z.object({
+  text: z.string().trim().min(1, 'Please enter a sentence to parse').max(500),
+});
+
+export const smartAddConfirmSchema = z.object({
+  type: z.enum(['task', 'event', 'goal', 'reminder']),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(5000).optional().default(''),
+  date: dateOnly.nullable().optional(),
+  startTime: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  endTime: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  allDay: z.boolean().optional().default(false),
+  priority: priority.optional().default('medium'),
+  category_id: id.nullable().optional(),
+  recurrence_type: z.enum(['none', 'daily', 'weekly', 'monthly', 'custom']).optional().default('none'),
+  recurrence_interval: z.number().int().min(1).max(365).optional().default(1),
+  offset_minutes: z.number().int().nullable().optional(),
 });

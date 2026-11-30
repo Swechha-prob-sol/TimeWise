@@ -12,19 +12,25 @@ export function MobileTopBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
-        <button className="btn-ghost -ml-2 h-10 w-10 !px-0" onClick={() => setOpen(true)} aria-label="Open menu">
+      <header className="glass-nav sticky top-0 z-30 flex h-14 items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] lg:hidden">
+        <button
+          type="button"
+          className="btn-outline h-9 w-9 !min-h-0 !px-0 rounded-xl"
+          onClick={() => setOpen(true)}
+          aria-label="Open menu"
+        >
           <Menu className="h-5 w-5" />
         </button>
         <Logo />
         <button
+          type="button"
           onClick={openNotifications}
-          className="btn-ghost -mr-2 relative h-10 w-10 !px-0"
+          className="btn-outline relative h-9 w-9 !min-h-0 !px-0 rounded-xl"
           aria-label="Notifications"
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-4 w-4 text-brand" />
           {unreadCount > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 text-[9px] font-bold text-white shadow-sm">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -33,11 +39,21 @@ export function MobileTopBar() {
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-5 bg-surface px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-pop animate-rise">
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 bg-slate-900/35 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
+          />
+          <div className="glass-panel absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-5 rounded-r-3xl px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-pop animate-rise">
             <div className="flex items-center justify-between px-2">
               <Logo />
-              <button className="btn-ghost h-9 w-9 !min-h-0 !px-0" onClick={() => setOpen(false)} aria-label="Close menu">
+              <button
+                type="button"
+                className="btn-ghost h-9 w-9 !min-h-0 !px-0 rounded-xl"
+                onClick={() => setOpen(false)}
+                aria-label="Close menu"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -61,8 +77,8 @@ export function BottomNav() {
       to={to}
       end={end}
       className={({ isActive }) =>
-        `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-          isActive ? 'text-brand' : 'text-muted'
+        `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+          isActive ? 'text-brand' : 'text-muted hover:text-ink'
         }`
       }
     >
@@ -73,14 +89,15 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="glass-nav fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Quick navigation"
     >
       {items.slice(0, 2).map(link)}
       <div className="relative flex flex-1 items-start justify-center">
         <button
-          onClick={() => openQuickAdd('task')}
-          className="absolute -top-5 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-pop transition active:scale-95 dark:text-bg"
+          type="button"
+          onClick={() => openQuickAdd('smart')}
+          className="absolute -top-5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-white shadow-[0_10px_24px_-6px_rgb(99_102_241_/_0.6),inset_0_1px_1px_rgb(255_255_255_/_0.45)] transition active:scale-95"
           aria-label="Quick add"
         >
           <Plus className="h-6 w-6" />

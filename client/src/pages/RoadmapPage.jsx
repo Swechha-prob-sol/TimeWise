@@ -90,15 +90,17 @@ export default function RoadmapPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <GitCommit className="h-6 w-6 text-brand" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Milestone Roadmap</h1>
+            <GitCommit className="h-6 w-6 text-indigo-500" />
+            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+              Milestone Roadmap
+            </h1>
           </div>
-          <p className="text-xs text-muted sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Deconstruct ambitious goals into manageable milestones with individual digital countdowns.
           </p>
         </div>
@@ -107,8 +109,8 @@ export default function RoadmapPage() {
           {overdueMilestones.length > 0 && (
             <button
               onClick={() => setViewOverdueOnly(!viewOverdueOnly)}
-              className={`btn-ghost !text-xs !h-9 ${
-                viewOverdueOnly ? 'bg-red-500/10 text-red-500 font-semibold' : 'text-red-400'
+              className={`btn-ghost !text-xs !min-h-[36px] ${
+                viewOverdueOnly ? 'bg-red-500/10 text-red-500 font-bold' : 'text-red-400'
               }`}
             >
               <AlertTriangle className="h-4 w-4" />
@@ -132,16 +134,16 @@ export default function RoadmapPage() {
             <button
               key={g.id}
               onClick={() => setSelectedGoalId(g.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-semibold transition ${
                 activeGoal?.id === g.id
-                  ? 'bg-brand text-white shadow-sm dark:text-bg'
-                  : 'card text-muted hover:text-ink'
+                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md'
+                  : 'clay-card text-muted hover:text-ink'
               }`}
             >
               <span>{g.title}</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
-                  activeGoal?.id === g.id ? 'bg-white/20 text-white dark:text-bg' : 'bg-subtle text-muted'
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  activeGoal?.id === g.id ? 'bg-white/20 text-white' : 'bg-subtle text-muted'
                 }`}
               >
                 {g.progress}%
@@ -158,12 +160,12 @@ export default function RoadmapPage() {
       {viewOverdueOnly && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-red-500 flex items-center gap-2">
+            <h2 className="text-base font-bold text-red-500 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5" /> Overdue Milestones Across All Goals
             </h2>
             <button
               onClick={() => setViewOverdueOnly(false)}
-              className="btn-ghost !text-xs !h-8"
+              className="btn-ghost !text-xs !min-h-[32px]"
             >
               Back to Roadmap
             </button>
@@ -173,17 +175,17 @@ export default function RoadmapPage() {
             {overdueMilestones.map((m) => (
               <div
                 key={m.id}
-                className="card flex flex-col md:flex-row md:items-center justify-between p-4 gap-3 border-red-500/50 bg-red-500/[0.02]"
+                className="clay-card-interactive flex flex-col md:flex-row md:items-center justify-between p-4 gap-3 border-red-400/50 bg-red-500/[0.02]"
               >
                 <div className="flex items-start gap-3">
                   <button
                     onClick={() => handleToggleCompleted(m)}
-                    className="mt-0.5 text-red-400 hover:text-emerald-500"
+                    className="mt-0.5 text-red-400 hover:text-emerald-500 transition"
                   >
                     <Circle className="h-5 w-5" />
                   </button>
                   <div>
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wider">
+                    <p className="text-xs font-bold text-muted uppercase tracking-wider">
                       Goal: {m.goal_title}
                     </p>
                     <p className="text-sm font-bold text-red-500">{m.title}</p>
@@ -204,19 +206,19 @@ export default function RoadmapPage() {
       {!viewOverdueOnly && activeGoal && (
         <div className="space-y-6">
           {/* Active Goal Banner with Main Goal Digital Countdown */}
-          <div className="card p-5 bg-gradient-to-br from-surface via-surface to-subtle/50">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-2 flex-1">
+          <div className="clay-card p-5 sm:p-6 bg-gradient-to-br from-surface via-surface to-subtle/50">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-2.5 flex-1">
                 <div className="flex items-center gap-2">
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+                    className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white shadow-sm"
                     style={{ backgroundColor: activeGoal.category_color || '#6366f1' }}
                   >
                     {activeGoal.category_name || 'Goal'}
                   </span>
                   <PriorityBadge priority={activeGoal.priority} />
                   {activeGoal.auto_progress && (
-                    <span className="text-[10px] text-muted rounded-full bg-subtle px-2 py-0.5">
+                    <span className="text-[10px] font-semibold text-muted rounded-full bg-subtle px-2 py-0.5">
                       Auto Progress
                     </span>
                   )}
@@ -224,13 +226,13 @@ export default function RoadmapPage() {
 
                 <h2 className="text-lg font-bold text-ink sm:text-xl">{activeGoal.title}</h2>
                 {activeGoal.description && (
-                  <p className="text-xs text-muted max-w-xl">{activeGoal.description}</p>
+                  <p className="text-xs leading-relaxed text-muted max-w-xl">{activeGoal.description}</p>
                 )}
 
                 {/* Progress bar */}
                 <div className="space-y-1.5 max-w-md pt-2">
                   <div className="flex justify-between text-xs text-muted">
-                    <span>
+                    <span className="font-medium">
                       Milestones Done: {milestones.filter((m) => m.completed).length} /{' '}
                       {milestones.length}
                     </span>
@@ -238,8 +240,11 @@ export default function RoadmapPage() {
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                     <div
-                      className="h-full bg-brand rounded-full transition-all duration-500"
-                      style={{ width: `${activeGoal.progress}%` }}
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${activeGoal.progress}%`,
+                        background: 'linear-gradient(90deg, rgb(var(--brand)), rgb(var(--lavender)))',
+                      }}
                     />
                   </div>
                 </div>
@@ -262,15 +267,15 @@ export default function RoadmapPage() {
           {milestonesLoading && <Spinner label="Loading milestones..." />}
 
           {!milestonesLoading && milestones.length === 0 && (
-            <div className="card p-8 text-center space-y-3">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft text-brand mx-auto">
+            <div className="clay-card p-8 text-center space-y-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-500 dark:bg-indigo-900/30 mx-auto">
                 <Flag className="h-6 w-6" />
               </div>
-              <p className="font-semibold text-ink">No milestones created yet</p>
-              <p className="text-xs text-muted max-w-sm mx-auto">
+              <p className="font-bold text-ink">No milestones created yet</p>
+              <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed">
                 Break "{activeGoal.title}" down into stepping-stone milestones. Each milestone gets its own countdown clock!
               </p>
-              <button className="btn-primary !text-xs" onClick={() => setAddModalOpen(true)}>
+              <button className="btn-primary !text-xs mt-2" onClick={() => setAddModalOpen(true)}>
                 <Plus className="h-4 w-4" /> Add First Milestone
               </button>
             </div>
@@ -286,10 +291,10 @@ export default function RoadmapPage() {
                   <div
                     className={`absolute -left-6 sm:-left-8 top-4 flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full text-xs font-bold transition ${
                       m.completed
-                        ? 'bg-emerald-500 text-white ring-4 ring-emerald-500/20'
+                        ? 'bg-emerald-500 text-white ring-4 ring-emerald-500/20 shadow-sm'
                         : isOverdue
-                        ? 'bg-red-500 text-white ring-4 ring-red-500/20'
-                        : 'bg-surface border-2 border-brand text-brand ring-4 ring-brand/10'
+                        ? 'bg-red-500 text-white ring-4 ring-red-500/20 shadow-sm'
+                        : 'bg-surface border-2 border-indigo-500 text-indigo-600 ring-4 ring-indigo-500/10 shadow-sm'
                     }`}
                   >
                     {m.completed ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
@@ -297,9 +302,9 @@ export default function RoadmapPage() {
 
                   {/* Milestone Card */}
                   <div
-                    className={`card p-4 transition-all hover:border-brand/40 ${
+                    className={`clay-card-interactive p-4 sm:p-5 transition ${
                       m.completed ? 'opacity-80 bg-subtle/30' : ''
-                    } ${isOverdue ? 'border-red-500/40 bg-red-500/[0.01]' : ''}`}
+                    } ${isOverdue ? 'border-red-400/50 bg-red-500/[0.01]' : ''}`}
                   >
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       {/* Left: Info */}
@@ -310,7 +315,7 @@ export default function RoadmapPage() {
                             className={`transition ${
                               m.completed
                                 ? 'text-emerald-500'
-                                : 'text-muted hover:text-brand'
+                                : 'text-muted hover:text-indigo-600'
                             }`}
                           >
                             {m.completed ? (
@@ -320,7 +325,7 @@ export default function RoadmapPage() {
                             )}
                           </button>
                           <h3
-                            className={`text-base font-semibold ${
+                            className={`text-base font-bold ${
                               m.completed ? 'line-through text-muted' : 'text-ink'
                             }`}
                           >
@@ -329,13 +334,13 @@ export default function RoadmapPage() {
                         </div>
 
                         {m.description && (
-                          <p className="text-xs text-muted pl-7">{m.description}</p>
+                          <p className="text-xs text-muted pl-7 leading-relaxed">{m.description}</p>
                         )}
 
                         <div className="flex items-center gap-3 pl-7 text-[11px] text-muted">
                           <span
-                            className={`flex items-center gap-1 ${
-                              isOverdue ? 'font-semibold text-red-500' : ''
+                            className={`flex items-center gap-1 font-medium ${
+                              isOverdue ? 'font-bold text-red-500' : ''
                             }`}
                           >
                             <Clock className="h-3 w-3" />
@@ -364,14 +369,14 @@ export default function RoadmapPage() {
                       <div className="flex items-center gap-1 self-end md:self-center">
                         <button
                           onClick={() => setEditingMilestone(m)}
-                          className="btn-ghost !h-8 !w-8 !p-0"
+                          className="btn-ghost !min-h-[30px] !w-8 !p-0"
                           title="Edit"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteMilestone(m)}
-                          className="btn-ghost !h-8 !w-8 !p-0 text-red-400"
+                          className="btn-ghost !min-h-[30px] !w-8 !p-0 text-red-400 hover:text-red-500"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -557,7 +562,7 @@ function EditMilestoneModal({ milestone, onClose, onSaved }) {
           />
         </div>
 
-        <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+        <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
           <input
             type="checkbox"
             checked={completed}

@@ -22,9 +22,7 @@ function Unit({ value, unit, theme, size }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center">
       <div
-        className={`flex w-full items-center justify-center overflow-hidden rounded-lg bg-slate-950 ring-1 ring-inset ${theme.ring} ${s.box}
-          shadow-[inset_0_2px_6px_rgb(0_0_0/.7),inset_0_-1px_0_rgb(255_255_255/.04)]`}
-        style={{ backgroundImage: 'linear-gradient(180deg, rgb(255 255 255 / .05), transparent 45%)' }}
+        className={`skeuo-lcd flex w-full items-center justify-center overflow-hidden ring-1 ring-inset ${theme.ring} ${s.box}`}
       >
         <span
           key={value}
@@ -60,7 +58,7 @@ function DigitalCountdown({ deadline, completed = false, completedAt, size = 'md
     <div
       role="timer"
       aria-label={`${theme.label}: ${values[0]} days ${values[1]} hours ${values[2]} minutes ${values[3]} seconds`}
-      className={`w-full rounded-2xl bg-slate-900 p-2.5 ring-1 ring-inset ring-white/5 sm:p-3 ${theme.pulse ? 'animate-pulseGlow' : ''} ${className}`}
+      className={`skeuo-bezel w-full ring-1 ring-inset ring-white/5 ${theme.pulse ? 'animate-pulseGlow' : ''} ${className}`}
     >
       <div className={`mb-2 text-center font-semibold tracking-[0.22em] ${s.head} ${theme.labelColor}`}>
         {state === 'completed' ? '✓ COMPLETED' : theme.label}

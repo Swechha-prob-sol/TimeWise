@@ -109,12 +109,14 @@ export default function GoalsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">My Goals & Targets</h1>
-          <p className="text-xs text-muted sm:text-sm">
+          <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+            My Goals & Targets
+          </h1>
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Track and master your short-term and long-term goals with independent digital countdowns.
           </p>
         </div>
@@ -127,16 +129,16 @@ export default function GoalsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+      <div className="clay-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         {/* Status Tabs */}
-        <div className="flex overflow-x-auto rounded-xl bg-subtle p-1 text-xs font-medium">
+        <div className="flex overflow-x-auto rounded-xl bg-subtle/80 p-1 text-xs font-medium">
           {['all', 'active', 'paused', 'completed', 'overdue'].map((tab) => (
             <button
               key={tab}
               onClick={() => setStatusFilter(tab)}
               className={`rounded-lg px-3 py-1.5 capitalize transition whitespace-nowrap ${
                 statusFilter === tab
-                  ? 'bg-surface text-ink shadow-sm font-semibold'
+                  ? 'bg-surface text-ink shadow-neu font-bold'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -154,14 +156,14 @@ export default function GoalsPage() {
               placeholder="Search goals..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="input !h-8 !pl-8 !text-xs"
+              className="input !min-h-[36px] !pl-8 !text-xs"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -174,7 +176,7 @@ export default function GoalsPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -184,17 +186,17 @@ export default function GoalsPage() {
           </select>
 
           {/* View switcher */}
-          <div className="flex rounded-lg border border-line bg-surface p-0.5">
+          <div className="flex rounded-xl border border-line bg-surface p-0.5 shadow-neu">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-md ${viewMode === 'grid' ? 'bg-subtle text-ink' : 'text-muted'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-subtle text-ink shadow-neu-inset' : 'text-muted hover:text-ink'}`}
               aria-label="Grid view"
             >
               <LayoutGrid className="h-4 w-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-md ${viewMode === 'list' ? 'bg-subtle text-ink' : 'text-muted'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-subtle text-ink shadow-neu-inset' : 'text-muted hover:text-ink'}`}
               aria-label="List view"
             >
               <ListIcon className="h-4 w-4" />
@@ -210,13 +212,16 @@ export default function GoalsPage() {
       {!loading && filteredGoals.length === 0 && (
         <EmptyState
           title="No goals found"
-          body={
+          hint={
             search || statusFilter !== 'all' || categoryFilter
               ? 'Try adjusting your filters or search terms.'
               : 'Create your first goal to unlock the digital watch countdown!'
           }
-          actionLabel="Create Goal"
-          onAction={() => openQuickAdd('goal')}
+          action={
+            <button className="btn-primary mt-3" onClick={() => openQuickAdd('goal')}>
+              Create Goal
+            </button>
+          }
         />
       )}
 
@@ -228,17 +233,17 @@ export default function GoalsPage() {
             return (
               <div
                 key={goal.id}
-                className={`card relative flex flex-col justify-between p-4 transition-all hover:border-brand/50 ${
-                  goal.pinned ? 'ring-2 ring-brand/30 shadow-md' : ''
-                } ${isOverdue ? 'border-red-400/50' : ''}`}
+                className={`clay-card-interactive relative flex flex-col justify-between p-4 sm:p-5 ${
+                  goal.pinned ? 'ring-2 ring-indigo-500/40' : ''
+                } ${isOverdue ? 'border-red-400/50 dark:border-red-500/40' : ''}`}
               >
                 {/* Header */}
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {goal.category_name && (
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+                          className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
                           style={{ backgroundColor: goal.category_color || '#6366f1' }}
                         >
                           {goal.category_name}
@@ -246,34 +251,32 @@ export default function GoalsPage() {
                       )}
                       <PriorityBadge priority={goal.priority} />
                       {goal.status === 'paused' && (
-                        <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-500">
+                        <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-500">
                           Paused
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleTogglePin(goal)}
-                        className={`h-7 w-7 rounded-lg p-1.5 transition ${
-                          goal.pinned ? 'text-brand bg-brand-soft' : 'text-muted hover:bg-subtle'
-                        }`}
-                        title={goal.pinned ? 'Unpin goal' : 'Pin goal to top'}
-                      >
-                        <Pin className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => handleTogglePin(goal)}
+                      className={`h-7 w-7 rounded-lg p-1.5 transition ${
+                        goal.pinned ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' : 'text-muted hover:bg-subtle'
+                      }`}
+                      title={goal.pinned ? 'Unpin goal' : 'Pin goal to top'}
+                    >
+                      <Pin className="h-4 w-4" />
+                    </button>
                   </div>
 
                   <div>
                     <h2
                       onClick={() => setViewingGoal(goal)}
-                      className="cursor-pointer text-base font-semibold text-ink line-clamp-1 hover:text-brand"
+                      className="cursor-pointer text-base font-bold text-ink line-clamp-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
                     >
                       {goal.title}
                     </h2>
                     {goal.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-muted">{goal.description}</p>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">{goal.description}</p>
                     )}
                   </div>
                 </div>
@@ -290,32 +293,35 @@ export default function GoalsPage() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="space-y-1 pt-1">
+                <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between text-[11px] text-muted">
-                    <span>
+                    <span className="font-medium">
                       {goal.milestone_total > 0
                         ? `${goal.milestone_done}/${goal.milestone_total} milestones`
                         : 'Progress'}
                     </span>
-                    <span className="font-semibold text-ink">{goal.progress}%</span>
+                    <span className="font-bold text-ink">{goal.progress}%</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                     <div
-                      className={`h-full transition-all duration-500 rounded-full ${
-                        goal.progress === 100 ? 'bg-emerald-500' : 'bg-brand'
-                      }`}
-                      style={{ width: `${goal.progress}%` }}
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${goal.progress}%`,
+                        background: goal.progress === 100
+                          ? 'rgb(16 185 129)'
+                          : 'linear-gradient(90deg, rgb(var(--brand)), rgb(var(--lavender)))',
+                      }}
                     />
                   </div>
                 </div>
 
                 {/* Bottom Actions */}
-                <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-xs text-muted">
+                <div className="mt-3.5 flex items-center justify-between border-t border-line/50 pt-2.5 text-xs text-muted">
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleMarkCompleted(goal)}
-                      className={`btn-ghost !h-7 !px-2 !text-xs ${
-                        goal.status === 'completed' ? 'text-emerald-500 font-semibold' : ''
+                      className={`btn-ghost !min-h-[28px] !px-2 !text-xs ${
+                        goal.status === 'completed' ? 'text-emerald-500 font-bold' : ''
                       }`}
                       title="Toggle completion"
                     >
@@ -324,7 +330,7 @@ export default function GoalsPage() {
                     </button>
                     <button
                       onClick={() => handleTogglePause(goal)}
-                      className="btn-ghost !h-7 !px-2 !text-xs"
+                      className="btn-ghost !min-h-[28px] !px-2 !text-xs"
                       title={goal.status === 'paused' ? 'Resume goal' : 'Pause goal'}
                     >
                       {goal.status === 'paused' ? (
@@ -344,21 +350,21 @@ export default function GoalsPage() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleDuplicate(goal)}
-                      className="btn-ghost !h-7 !w-7 !p-0"
+                      className="btn-ghost !min-h-[28px] !w-7 !p-0"
                       title="Duplicate goal"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => setEditingGoal(goal)}
-                      className="btn-ghost !h-7 !w-7 !p-0"
+                      className="btn-ghost !min-h-[28px] !w-7 !p-0"
                       title="Edit goal"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(goal)}
-                      className="btn-ghost !h-7 !w-7 !p-0 text-red-400 hover:text-red-500"
+                      className="btn-ghost !min-h-[28px] !w-7 !p-0 text-red-400 hover:text-red-500"
                       title="Delete goal"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -373,16 +379,16 @@ export default function GoalsPage() {
 
       {/* List View */}
       {viewMode === 'list' && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {filteredGoals.map((goal) => (
             <div
               key={goal.id}
-              className="card flex flex-col sm:flex-row sm:items-center justify-between p-3 gap-3 hover:border-brand/40 transition"
+              className="clay-card-interactive flex flex-col justify-between p-3.5 sm:flex-row sm:items-center gap-3 transition"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <button
                   onClick={() => handleMarkCompleted(goal)}
-                  className={`shrink-0 ${goal.status === 'completed' ? 'text-emerald-500' : 'text-muted hover:text-ink'}`}
+                  className={`shrink-0 transition ${goal.status === 'completed' ? 'text-emerald-500' : 'text-muted hover:text-ink'}`}
                 >
                   <CheckCircle2 className="h-5 w-5" />
                 </button>
@@ -390,7 +396,7 @@ export default function GoalsPage() {
                   <div className="flex items-center gap-2">
                     <h3
                       onClick={() => setViewingGoal(goal)}
-                      className={`cursor-pointer truncate text-sm font-semibold hover:text-brand ${
+                      className={`cursor-pointer truncate text-sm font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 ${
                         goal.status === 'completed' ? 'line-through text-muted' : 'text-ink'
                       }`}
                     >
@@ -423,21 +429,21 @@ export default function GoalsPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleDuplicate(goal)}
-                    className="btn-ghost !h-8 !w-8 !p-0"
+                    className="btn-ghost !min-h-[32px] !w-8 !p-0"
                     title="Duplicate"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => setEditingGoal(goal)}
-                    className="btn-ghost !h-8 !w-8 !p-0"
+                    className="btn-ghost !min-h-[32px] !w-8 !p-0"
                     title="Edit"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(goal)}
-                    className="btn-ghost !h-8 !w-8 !p-0 text-red-400"
+                    className="btn-ghost !min-h-[32px] !w-8 !p-0 text-red-400"
                     title="Delete"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -464,28 +470,28 @@ export default function GoalsPage() {
             <div className="flex flex-wrap items-center gap-2">
               {viewingGoal.category_name && (
                 <span
-                  className="rounded-full px-2.5 py-0.5 text-xs font-medium text-white"
+                  className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm"
                   style={{ backgroundColor: viewingGoal.category_color || '#6366f1' }}
                 >
                   {viewingGoal.category_name}
                 </span>
               )}
               <PriorityBadge priority={viewingGoal.priority} />
-              <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-medium text-muted capitalize">
+              <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-semibold text-muted capitalize">
                 Status: {viewingGoal.status}
               </span>
             </div>
 
             {viewingGoal.description && (
-              <div className="rounded-xl bg-subtle p-3 text-xs leading-relaxed text-ink">
-                <p className="font-semibold text-muted mb-1">Description:</p>
+              <div className="rounded-2xl border border-line/60 bg-subtle/50 p-3.5 text-xs leading-relaxed text-ink">
+                <p className="font-bold text-muted mb-1">Description:</p>
                 <p>{viewingGoal.description}</p>
               </div>
             )}
 
             {viewingGoal.notes && (
-              <div className="rounded-xl bg-subtle p-3 text-xs leading-relaxed text-ink">
-                <p className="font-semibold text-muted mb-1">Personal Notes:</p>
+              <div className="rounded-2xl border border-line/60 bg-subtle/50 p-3.5 text-xs leading-relaxed text-ink">
+                <p className="font-bold text-muted mb-1">Personal Notes:</p>
                 <p className="whitespace-pre-wrap">{viewingGoal.notes}</p>
               </div>
             )}
@@ -497,8 +503,11 @@ export default function GoalsPage() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                 <div
-                  className="h-full bg-brand rounded-full transition-all"
-                  style={{ width: `${viewingGoal.progress}%` }}
+                  className="h-full rounded-full transition-all"
+                  style={{
+                    width: `${viewingGoal.progress}%`,
+                    background: 'linear-gradient(90deg, rgb(var(--brand)), rgb(var(--lavender)))',
+                  }}
                 />
               </div>
             </div>

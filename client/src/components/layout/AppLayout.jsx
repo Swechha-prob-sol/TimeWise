@@ -18,8 +18,9 @@ export default function AppLayout() {
       </div>
       {/* Desktop quick-add button (phones use the centre button in the bottom nav). */}
       <button
-        onClick={() => openQuickAdd('task')}
-        className="fixed bottom-6 right-6 z-30 hidden items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-medium text-white shadow-pop transition hover:opacity-90 active:scale-95 dark:text-bg lg:flex"
+        type="button"
+        onClick={() => openQuickAdd('smart')}
+        className="fixed bottom-6 right-6 z-30 hidden items-center gap-2 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgb(99_102_241_/_0.55),inset_0_1px_1px_rgb(255_255_255_/_0.4)] transition hover:brightness-105 active:scale-95 lg:flex"
       >
         <Plus className="h-4 w-4" /> Quick add
       </button>

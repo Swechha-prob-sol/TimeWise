@@ -1,34 +1,84 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-// Bottom sheet on phones, centred dialog on larger screens.
+// Native top-layer modal (<dialog>) with glassmorphic styling, bottom-sheet on phones and centered on larger screens.
 export default function Modal({ open, onClose, title, children }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, onClose]);
+  const dialogRef = useRef(null);
+  const titleId = useId();
 
-  if (!open) return null;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const onCloseEvent = () => {
+      dialog.returnValue = '';
+      onClose();
+    };
+    dialog.addEventListener('close', onCloseEvent);
+
+    // Light-dismiss fallback for browsers without native `closedby="any"` (e.g. Safari)
+    let cleanupFallback;
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      const onDown = (e) => {
+        pressedOutside = outside(e);
+      };
+      const onUp = (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      };
+      dialog.addEventListener('pointerdown', onDown);
+      dialog.addEventListener('pointerup', onUp);
+      cleanupFallback = () => {
+        dialog.removeEventListener('pointerdown', onDown);
+        dialog.removeEventListener('pointerup', onUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener('close', onCloseEvent);
+      if (cleanupFallback) cleanupFallback();
+    };
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Close" className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-line bg-surface shadow-pop animate-rise sm:max-w-lg sm:rounded-3xl">
-        <div className="flex items-center justify-between px-5 pb-2 pt-5">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button className="btn-ghost -mr-2 h-9 w-9 !min-h-0 !px-0" onClick={onClose} aria-label="Close dialog">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{children}</div>
+    <dialog
+      ref={dialogRef}
+      closedby="any"
+      aria-labelledby={titleId}
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-3xl border border-white/75 bg-white/85 p-0 text-ink shadow-pop backdrop-blur-xl open:flex open:flex-col open:animate-rise dark:border-white/10 dark:bg-surface/90 sm:m-auto sm:max-w-lg sm:rounded-3xl"
+    >
+      <div className="flex items-center justify-between border-b border-line/60 px-5 pb-3 pt-5">
+        <h1 id={titleId} className="text-base font-bold tracking-tight">
+          {title}
+        </h1>
+        <button
+          type="button"
+          className="btn-ghost -mr-2 h-9 w-9 !min-h-0 !px-0 rounded-xl"
+          onClick={onClose}
+          aria-label="Close dialog"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
-    </div>
+      <div className="overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+        {open ? children : null}
+      </div>
+    </dialog>
   );
 }
 

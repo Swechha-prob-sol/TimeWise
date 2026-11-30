@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Monitor, Moon, Sun, Plus, Trash2, Edit2, Check, Tag } from 'lucide-react';
+import { Monitor, Moon, Sun, Plus, Trash2, Edit2, Check, Tag, Download } from 'lucide-react';
 import Card from '../components/ui/Card.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { categoryApi } from '../services/api.js';
+import { categoryApi, exportApi } from '../services/api.js';
 import { useAsync } from '../hooks/useAsync.js';
 
 const MODES = [
@@ -25,6 +25,7 @@ export default function SettingsPage() {
   const [timezone, setTimezone] = useState(user.timezone);
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   // Category management
   const { data: catData, reload: reloadCategories } = useAsync(() => categoryApi.list(), []);
@@ -94,25 +95,29 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Settings & Customization</h1>
-        <p className="text-sm text-muted">Manage profile, timezone, categories, and theme appearance.</p>
+        <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+          Settings & Customization
+        </h1>
+        <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">Manage profile, timezone, categories, and theme appearance.</p>
       </div>
 
       {/* Appearance */}
       <Card title="Appearance">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-3">
           {MODES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => pickTheme(id)}
               aria-pressed={mode === id}
-              className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl border text-sm font-medium transition ${
-                mode === id ? 'border-brand bg-brand-soft text-brand' : 'border-line text-muted hover:bg-subtle'
+              className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold transition ${
+                mode === id
+                  ? 'border border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 shadow-neu-inset dark:border-indigo-500/30 dark:from-indigo-900/40 dark:to-violet-900/40 dark:text-indigo-400'
+                  : 'border border-white/80 bg-surface text-muted shadow-neu hover:text-ink dark:border-white/10'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-5 w-5" />
               {label}
             </button>
           ))}
@@ -122,7 +127,7 @@ export default function SettingsPage() {
       {/* Categories Management */}
       <Card title="Categories & Color System">
         <div className="space-y-4">
-          <p className="text-xs text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             Customize categories and hex colors used across the interactive calendar, goals, tasks, and countdown clocks.
           </p>
 
@@ -133,7 +138,7 @@ export default function SettingsPage() {
               return (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between rounded-xl border border-line bg-surface p-2.5"
+                  className="clay-card flex items-center justify-between p-3"
                 >
                   {isEditing ? (
                     <div className="flex items-center gap-2 flex-1">
@@ -141,37 +146,37 @@ export default function SettingsPage() {
                         type="color"
                         value={editCatColor}
                         onChange={(e) => setEditCatColor(e.target.value)}
-                        className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent"
+                        className="h-8 w-8 rounded-lg cursor-pointer border-0 bg-transparent"
                       />
                       <input
                         type="text"
                         value={editCatName}
                         onChange={(e) => setEditCatName(e.target.value)}
-                        className="input !h-7 !text-xs flex-1"
+                        className="input !min-h-[32px] !text-xs flex-1"
                       />
                       <button
                         onClick={() => handleUpdateCategory(c.id)}
-                        className="btn-primary !h-7 !px-2 !text-xs"
+                        className="btn-primary !min-h-[32px] !px-2.5 !text-xs"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => setEditingCatId(null)}
-                        className="btn-ghost !h-7 !px-2 !text-xs"
+                        className="btn-ghost !min-h-[32px] !px-2.5 !text-xs"
                       >
                         Cancel
                       </button>
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <span
-                          className="h-3.5 w-3.5 rounded-full"
-                          style={{ backgroundColor: c.color }}
+                          className="h-3.5 w-3.5 rounded-full ring-2 ring-offset-1"
+                          style={{ backgroundColor: c.color, ringColor: `${c.color}40` }}
                         />
-                        <span className="text-xs font-semibold text-ink">{c.name}</span>
+                        <span className="text-xs font-bold text-ink">{c.name}</span>
                         {c.is_default && (
-                          <span className="text-[10px] text-muted rounded bg-subtle px-1.5 py-0.5">
+                          <span className="text-[10px] font-semibold text-muted rounded-full bg-subtle px-2 py-0.5">
                             Default
                           </span>
                         )}
@@ -184,7 +189,7 @@ export default function SettingsPage() {
                             setEditCatName(c.name);
                             setEditCatColor(c.color);
                           }}
-                          className="btn-ghost !h-7 !w-7 !p-0"
+                          className="btn-ghost !min-h-[28px] !w-7 !p-0"
                           title="Edit"
                         >
                           <Edit2 className="h-3 w-3" />
@@ -192,7 +197,7 @@ export default function SettingsPage() {
                         {!c.is_default && (
                           <button
                             onClick={() => handleDeleteCategory(c.id, c.is_default)}
-                            className="btn-ghost !h-7 !w-7 !p-0 text-red-400 hover:text-red-500"
+                            className="btn-ghost !min-h-[28px] !w-7 !p-0 text-red-400 hover:text-red-500"
                             title="Delete"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -207,12 +212,12 @@ export default function SettingsPage() {
           </div>
 
           {/* Add custom category form */}
-          <form onSubmit={handleAddCategory} className="flex items-center gap-2 pt-2 border-t border-line">
+          <form onSubmit={handleAddCategory} className="flex items-center gap-2 pt-3 border-t border-line/50">
             <input
               type="color"
               value={newCatColor}
               onChange={(e) => setNewCatColor(e.target.value)}
-              className="h-8 w-8 rounded cursor-pointer border-0 bg-transparent"
+              className="h-9 w-9 rounded-xl cursor-pointer border-0 bg-transparent"
               title="Pick color"
             />
             <input
@@ -220,9 +225,9 @@ export default function SettingsPage() {
               placeholder="New category name..."
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
-              className="input !h-8 !text-xs flex-1"
+              className="input !min-h-[36px] !text-xs flex-1"
             />
-            <button type="submit" className="btn-primary !h-8 !text-xs">
+            <button type="submit" className="btn-primary !min-h-[36px] !text-xs">
               <Plus className="h-3.5 w-3.5" />
               <span>Add</span>
             </button>
@@ -256,6 +261,40 @@ export default function SettingsPage() {
             {busy ? 'Saving…' : 'Save changes'}
           </button>
         </form>
+      </Card>
+
+      {/* Data Backup & Export */}
+      <Card title="Data Backup & Export">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-muted">
+            Download a complete JSON backup of all your goals, tasks, milestones, calendar events, notes, categories, reminders, and productivity records.
+          </p>
+          <button
+            type="button"
+            className="btn-outline shrink-0"
+            disabled={exporting}
+            onClick={async () => {
+              setExporting(true);
+              try {
+                const payload = await exportApi.get();
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `timewise-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              } catch (err) {
+                alert('Export failed: ' + err.message);
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            <Download className="h-4 w-4" />
+            <span>{exporting ? 'Exporting…' : 'Export Data (JSON)'}</span>
+          </button>
+        </div>
       </Card>
 
       {/* Account */}

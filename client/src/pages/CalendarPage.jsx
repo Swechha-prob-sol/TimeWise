@@ -25,8 +25,8 @@ import { useQuickAdd } from '../context/QuickAddContext.jsx';
 import { calendarApi, categoryApi, taskApi, goalApi } from '../services/api.js';
 import { useAsync } from '../hooks/useAsync.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
-import { Modal } from '../components/ui/Modal.jsx';
 import { PriorityBadge } from '../components/ui/Bits.jsx';
+import { Modal } from '../components/ui/Modal.jsx';
 
 export default function CalendarPage() {
   const { user } = useAuth();
@@ -147,40 +147,50 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header & Navigation */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title || 'Calendar'}</h1>
-            {loading && <span className="inline-block h-2 w-2 animate-ping rounded-full bg-brand" />}
+            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+              {title || 'Calendar'}
+            </h1>
+            {loading && <span className="inline-block h-2 w-2 animate-ping rounded-full bg-indigo-500" />}
           </div>
-          <p className="text-xs text-muted sm:text-sm">Manage tasks, deadlines, milestones, and events in one unified interactive timeline.</p>
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
+            Manage tasks, deadlines, milestones, and events in one unified interactive timeline.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Month / Week / Day View Switchers */}
-          <div className="flex rounded-xl bg-surface p-1 shadow-card ring-1 ring-line">
+          <div className="flex rounded-2xl bg-surface p-1 shadow-neu">
             <button
               onClick={() => changeView('dayGridMonth')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                currentView === 'dayGridMonth' ? 'bg-brand text-white dark:text-bg' : 'text-muted hover:text-ink'
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                currentView === 'dayGridMonth'
+                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Month
             </button>
             <button
               onClick={() => changeView('timeGridWeek')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                currentView === 'timeGridWeek' ? 'bg-brand text-white dark:text-bg' : 'text-muted hover:text-ink'
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                currentView === 'timeGridWeek'
+                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Week
             </button>
             <button
               onClick={() => changeView('timeGridDay')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                currentView === 'timeGridDay' ? 'bg-brand text-white dark:text-bg' : 'text-muted hover:text-ink'
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                currentView === 'timeGridDay'
+                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Day
@@ -188,14 +198,14 @@ export default function CalendarPage() {
           </div>
 
           {/* Navigation Controls */}
-          <div className="flex items-center gap-1 rounded-xl bg-surface p-1 shadow-card ring-1 ring-line">
-            <button onClick={handlePrev} className="btn-ghost h-7 w-7 !min-h-0 !p-0" aria-label="Previous">
+          <div className="flex items-center gap-1 rounded-2xl bg-surface p-1 shadow-neu">
+            <button onClick={handlePrev} className="btn-ghost !min-h-[30px] !w-7 !p-0" aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button onClick={handleToday} className="px-2 py-1 text-xs font-medium text-muted hover:text-ink">
+            <button onClick={handleToday} className="px-2.5 py-1 text-xs font-bold text-muted hover:text-ink">
               Today
             </button>
-            <button onClick={handleNext} className="btn-ghost h-7 w-7 !min-h-0 !p-0" aria-label="Next">
+            <button onClick={handleNext} className="btn-ghost !min-h-[30px] !w-7 !p-0" aria-label="Next">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -208,16 +218,16 @@ export default function CalendarPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line">
+      <div className="clay-card flex flex-wrap items-center justify-between gap-2 p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <Filter className="h-4 w-4 text-muted" />
-          <span className="text-xs font-medium text-muted">Filters:</span>
+          <span className="text-xs font-semibold text-muted">Filters:</span>
 
           {/* Category Filter */}
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="input !h-8 !py-0 !text-xs !w-auto"
+            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -231,7 +241,7 @@ export default function CalendarPage() {
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="input !h-8 !py-0 !text-xs !w-auto"
+            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -244,7 +254,7 @@ export default function CalendarPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="input !h-8 !py-0 !text-xs !w-auto"
+            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
           >
             <option value="all">All Types</option>
             <option value="goal">🎯 Goals</option>
@@ -255,16 +265,16 @@ export default function CalendarPage() {
         </div>
 
         {/* Legend */}
-        <div className="hidden items-center gap-3 text-xs text-muted md:flex">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-indigo-500" /> Goal</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Task</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-500" /> Milestone</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blue-500" /> Event</span>
+        <div className="hidden items-center gap-3 text-xs font-medium text-muted md:flex">
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-indigo-500" /> Goal</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Task</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Milestone</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Event</span>
         </div>
       </div>
 
       {/* Calendar Canvas */}
-      <div className="calendar-container card p-2 sm:p-4">
+      <div className="calendar-container clay-card p-3 sm:p-5">
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -306,17 +316,17 @@ export default function CalendarPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium text-white"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white shadow-sm"
                 style={{ backgroundColor: activeItem.categoryColor || '#6366f1' }}
               >
                 {activeItem.categoryName}
               </span>
               <PriorityBadge priority={activeItem.priority} />
-              <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-medium text-muted capitalize">
+              <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-semibold text-muted capitalize">
                 {activeItem.type}
               </span>
               {activeItem.completed && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-500">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Completed
                 </span>
               )}
@@ -326,13 +336,13 @@ export default function CalendarPage() {
               <p className="text-sm text-ink leading-relaxed">{activeItem.description}</p>
             )}
 
-            <div className="rounded-xl bg-subtle p-3 text-xs text-muted space-y-1">
+            <div className="rounded-2xl border border-line/60 bg-subtle/50 p-3.5 text-xs text-muted space-y-1">
               <div className="flex items-center gap-2">
-                <Clock className="h-3.5 w-3.5 text-brand" />
-                <span>Scheduled: {new Date(activeItem.start).toLocaleString()}</span>
+                <Clock className="h-3.5 w-3.5 text-indigo-500" />
+                <span className="font-medium">Scheduled: {new Date(activeItem.start).toLocaleString()}</span>
               </div>
               {activeItem.progress !== undefined && (
-                <div>Progress: {activeItem.progress}%</div>
+                <div className="font-medium">Progress: {activeItem.progress}%</div>
               )}
             </div>
 
@@ -383,11 +393,11 @@ export default function CalendarPage() {
         >
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <p className="text-xs text-muted">
+              <p className="text-xs font-medium text-muted">
                 {selectedDate.items.length} item{selectedDate.items.length > 1 ? 's' : ''} scheduled
               </p>
               <button
-                className="btn-primary !h-7 !px-2.5 !text-xs"
+                className="btn-primary !min-h-[30px] !px-2.5 !text-xs"
                 onClick={() => {
                   const d = selectedDate.dateStr;
                   setSelectedDate(null);
@@ -406,7 +416,7 @@ export default function CalendarPage() {
                     setSelectedDate(null);
                     setActiveItem(item);
                   }}
-                  className="flex cursor-pointer items-center justify-between rounded-xl border border-line bg-surface p-2.5 hover:border-brand transition"
+                  className="clay-card-interactive flex cursor-pointer items-center justify-between p-3 transition"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -414,7 +424,7 @@ export default function CalendarPage() {
                       style={{ backgroundColor: item.categoryColor || '#6366f1' }}
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-ink">{item.title}</p>
+                      <p className="truncate text-xs font-semibold text-ink">{item.title}</p>
                       <p className="text-[10px] text-muted capitalize">{item.type} · {new Date(item.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
                   </div>

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT NOT NULL UNIQUE,
   name          TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  timezone      TEXT NOT NULL DEFAULT 'UTC',
+  timezone      TEXT NOT NULL DEFAULT 'Asia/Kolkata',
   theme         TEXT NOT NULL DEFAULT 'light' CHECK (theme IN ('light','dark','system')),
   sound_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   daily_summary_enabled BOOLEAN NOT NULL DEFAULT TRUE,

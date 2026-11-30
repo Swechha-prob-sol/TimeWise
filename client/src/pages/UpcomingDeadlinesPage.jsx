@@ -134,15 +134,17 @@ export default function UpcomingDeadlinesPage() {
   const loading = goalsLoading || tasksLoading;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <CalendarClock className="h-6 w-6 text-brand" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Upcoming Deadlines</h1>
+            <CalendarClock className="h-6 w-6 text-indigo-500" />
+            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+              Upcoming Deadlines
+            </h1>
           </div>
-          <p className="text-xs text-muted sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Chronological breakdown of goals and tasks categorized by urgency.
           </p>
         </div>
@@ -154,7 +156,7 @@ export default function UpcomingDeadlinesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+      <div className="clay-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Filter className="h-4 w-4 text-muted" />
 
@@ -162,7 +164,7 @@ export default function UpcomingDeadlinesPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="all">All Targets</option>
             <option value="goal">Goals Only</option>
@@ -173,7 +175,7 @@ export default function UpcomingDeadlinesPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -187,7 +189,7 @@ export default function UpcomingDeadlinesPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -204,7 +206,7 @@ export default function UpcomingDeadlinesPage() {
             placeholder="Search deadlines..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input !h-8 !pl-8 !text-xs"
+            className="input !min-h-[36px] !pl-8 !text-xs"
           />
         </div>
       </div>
@@ -221,14 +223,14 @@ export default function UpcomingDeadlinesPage() {
               <div key={section.key} className="space-y-3">
                 <div className="flex items-center gap-2">
                   <h2
-                    className={`text-sm font-bold uppercase tracking-wider ${
+                    className={`text-xs font-bold uppercase tracking-wider ${
                       section.isOverdue ? 'text-red-500' : 'text-muted'
                     }`}
                   >
                     {section.label}
                   </h2>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       section.isOverdue
                         ? 'bg-red-500/10 text-red-500'
                         : 'bg-subtle text-muted'
@@ -242,32 +244,32 @@ export default function UpcomingDeadlinesPage() {
                   {section.items.map((item) => (
                     <div
                       key={item.id}
-                      className={`card flex flex-col lg:flex-row lg:items-center justify-between p-4 gap-4 transition hover:border-brand/40 ${
-                        section.isOverdue ? 'border-red-500/40 bg-red-500/[0.01]' : ''
+                      className={`clay-card-interactive flex flex-col justify-between p-4 sm:p-5 lg:flex-row lg:items-center gap-4 transition ${
+                        section.isOverdue ? 'border-red-400/50 bg-red-500/[0.01]' : ''
                       }`}
                     >
                       {/* Left: Metadata */}
-                      <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="space-y-2 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+                            className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
                             style={{ backgroundColor: item.categoryColor || '#6366f1' }}
                           >
                             {item.categoryName || 'General'}
                           </span>
                           <PriorityBadge priority={item.priority} />
-                          <span className="rounded-full bg-subtle px-2 py-0.5 text-[10px] font-semibold text-muted uppercase">
+                          <span className="rounded-full bg-subtle px-2 py-0.5 text-[10px] font-bold text-muted uppercase">
                             {item.type}
                           </span>
                         </div>
 
                         <h3 className="text-base font-bold text-ink">{item.title}</h3>
                         {item.description && (
-                          <p className="text-xs text-muted line-clamp-1">{item.description}</p>
+                          <p className="text-xs leading-relaxed text-muted line-clamp-1">{item.description}</p>
                         )}
 
                         <div className="flex items-center gap-3 text-xs text-muted pt-1">
-                          <span>
+                          <span className="font-medium">
                             Deadline: {new Date(item.deadline).toLocaleDateString()} at{' '}
                             {new Date(item.deadline).toLocaleTimeString([], {
                               hour: '2-digit',
@@ -277,7 +279,7 @@ export default function UpcomingDeadlinesPage() {
                           {item.type === 'goal' && (
                             <>
                               <span>•</span>
-                              <span>Progress: {item.progress}%</span>
+                              <span className="font-semibold text-ink">Progress: {item.progress}%</span>
                             </>
                           )}
                         </div>

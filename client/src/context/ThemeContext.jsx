@@ -10,7 +10,7 @@ function resolve(mode) {
 
 export function ThemeProvider({ children }) {
   const [mode, setModeState] = useState(() => {
-    try { return localStorage.getItem(KEY) || 'system'; } catch { return 'system'; }
+    try { return localStorage.getItem(KEY) || 'light'; } catch { return 'light'; }
   });
   const [resolved, setResolved] = useState(() => resolve(mode));
 

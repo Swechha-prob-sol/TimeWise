@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Modal from './ui/Modal.jsx';
+import SmartQuickAdd from './SmartQuickAdd.jsx';
 import { categoryApi, goalApi, taskApi, eventApi, noteApi } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useQuickAdd } from '../context/QuickAddContext.jsx';
@@ -116,24 +117,29 @@ export default function QuickAddModal() {
 
   return (
     <Modal open={open} onClose={close} title="Quick Add">
-      <form onSubmit={submit} className="space-y-4 pt-1">
+      <div className="space-y-4 pt-1">
         {/* Type tabs */}
-        <div className="grid grid-cols-4 gap-1 rounded-xl bg-subtle p-1 text-xs font-semibold" role="tablist">
-          {['task', 'goal', 'event', 'note'].map((t) => (
+        <div className="flex flex-wrap gap-1.5 rounded-2xl bg-subtle/60 p-1.5" role="tablist">
+          {['smart', 'task', 'goal', 'event', 'note'].map((t) => (
             <button
               key={t}
               type="button"
               role="tab"
               aria-selected={type === t}
               onClick={() => switchType(t)}
-              className={`min-h-[36px] rounded-lg capitalize transition ${
-                type === t ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink'
+              className={`neu-pill flex-1 min-h-[38px] justify-center capitalize ${
+                type === t ? 'neu-pill-active' : ''
               }`}
             >
-              {t}
+              {t === 'smart' ? '✨ Smart' : t}
             </button>
           ))}
         </div>
+
+        {type === 'smart' ? (
+          <SmartQuickAdd compact onCreated={close} />
+        ) : (
+        <form onSubmit={submit} className="space-y-4">
 
         <div>
           <label className="label" htmlFor="qa-title">
@@ -242,7 +248,7 @@ export default function QuickAddModal() {
         </div>
 
         {error && (
-          <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300" role="alert">
+          <p className="rounded-xl border border-red-200/60 bg-red-50/80 px-3 py-2 text-sm text-red-600 dark:border-red-500/25 dark:bg-red-900/20 dark:text-red-300" role="alert">
             {error}
           </p>
         )}
@@ -256,6 +262,8 @@ export default function QuickAddModal() {
           </button>
         </div>
       </form>
+        )}
+      </div>
     </Modal>
   );
 }

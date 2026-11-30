@@ -12,7 +12,20 @@ export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
 
+let mutationListeners = {
+  onStart: () => {},
+  onSuccess: () => {},
+  onError: () => {},
+};
+
+export const setMutationListener = (listeners) => {
+  mutationListeners = { ...mutationListeners, ...listeners };
+};
+
 async function request(method, url, body) {
+  const isMutation = method !== 'GET' && !url.startsWith('/auth/');
+  if (isMutation) mutationListeners.onStart();
+
   let res;
   try {
     res = await fetch(`/api${url}`, {
@@ -22,13 +35,18 @@ async function request(method, url, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
+    const err = new ApiError('Cannot reach the server. Check your connection and try again.', 0);
+    if (isMutation) mutationListeners.onError(err, () => request(method, url, body));
+    throw err;
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && !url.startsWith('/auth/')) onUnauthorized();
-    throw new ApiError(data.error || 'Request failed', res.status, data.details);
+    const err = new ApiError(data.error || 'Request failed', res.status, data.details);
+    if (isMutation) mutationListeners.onError(err, () => request(method, url, body));
+    throw err;
   }
+  if (isMutation) mutationListeners.onSuccess();
   return data;
 }
 
@@ -119,4 +137,13 @@ export const notificationApi = {
   read: (id) => api.post(`/notifications/${id}/read`),
   snooze: (id, minutes) => api.post(`/notifications/${id}/snooze`, { minutes }),
   dismiss: (id) => api.delete(`/notifications/${id}`),
+};
+
+export const exportApi = {
+  get: () => api.get('/export'),
+};
+
+export const smartAddApi = {
+  parse: (text) => api.post('/smart-add/parse', { text }),
+  confirm: (payload) => api.post('/smart-add/confirm', payload),
 };

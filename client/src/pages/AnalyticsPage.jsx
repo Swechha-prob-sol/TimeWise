@@ -10,8 +10,6 @@ import {
   Pie,
   Cell,
   Legend,
-  AreaChart,
-  Area,
 } from 'recharts';
 import {
   TrendingUp,
@@ -41,10 +39,10 @@ export default function AnalyticsPage() {
 
   // Streak badge tier
   const getStreakTier = (s) => {
-    if (s >= 30) return { label: 'Legendary (30+ Days)', color: 'text-purple-400 bg-purple-500/10' };
-    if (s >= 15) return { label: 'Master (15+ Days)', color: 'text-orange-400 bg-orange-500/10' };
-    if (s >= 7) return { label: 'Champion (7+ Days)', color: 'text-amber-400 bg-amber-500/10' };
-    if (s >= 3) return { label: 'Consistent (3+ Days)', color: 'text-emerald-400 bg-emerald-500/10' };
+    if (s >= 30) return { label: 'Legendary (30+ Days)', color: 'text-purple-600 bg-purple-50 dark:text-purple-300 dark:bg-purple-900/30' };
+    if (s >= 15) return { label: 'Master (15+ Days)', color: 'text-orange-600 bg-orange-50 dark:text-orange-300 dark:bg-orange-900/30' };
+    if (s >= 7) return { label: 'Champion (7+ Days)', color: 'text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-900/30' };
+    if (s >= 3) return { label: 'Consistent (3+ Days)', color: 'text-emerald-600 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-900/30' };
     return { label: 'Building Momentum', color: 'text-muted bg-subtle' };
   };
 
@@ -65,16 +63,18 @@ export default function AnalyticsPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-6 w-6 text-brand" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Productivity Analytics</h1>
+            <TrendingUp className="h-6 w-6 text-indigo-500" />
+            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+              Productivity Analytics
+            </h1>
           </div>
-          <p className="text-xs text-muted sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Ground-truth telemetry, activity heatmaps, and accountability records powered by your actual tasks.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${streakTier.color}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold shadow-neu ${streakTier.color}`}>
             <Award className="h-4 w-4" />
             {streakTier.label}
           </span>
@@ -83,69 +83,69 @@ export default function AnalyticsPage() {
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive clay-peach p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">Current Streak</span>
+            <span className="text-xs font-semibold">Current Streak</span>
             <Flame className="h-4 w-4 text-orange-500 animate-pulse" />
           </div>
           <p className="text-2xl font-bold text-ink">{streaks.current} <span className="text-xs font-normal text-muted">days</span></p>
           <p className="text-[10px] text-muted">Longest: {streaks.longest} days</p>
         </div>
 
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive clay-mint p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">Goals Done</span>
+            <span className="text-xs font-semibold">Goals Done</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </div>
           <p className="text-2xl font-bold text-emerald-500">{goals.completed}</p>
           <p className="text-[10px] text-muted">Total: {goals.total} goals</p>
         </div>
 
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive clay-blue p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">Pending Goals</span>
-            <Clock className="h-4 w-4 text-brand" />
+            <span className="text-xs font-semibold">Pending Goals</span>
+            <Clock className="h-4 w-4 text-indigo-500" />
           </div>
           <p className="text-2xl font-bold text-ink">{goals.pending}</p>
           <p className="text-[10px] text-muted">{goals.overdue} overdue</p>
         </div>
 
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive clay-lavender p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">Tasks Done</span>
+            <span className="text-xs font-semibold">Tasks Done</span>
             <CheckCircle2 className="h-4 w-4 text-indigo-400" />
           </div>
           <p className="text-2xl font-bold text-ink">{tasks.completed}</p>
           <p className="text-[10px] text-muted">Total: {tasks.total} tasks</p>
         </div>
 
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">Task Rate</span>
+            <span className="text-xs font-semibold">Task Rate</span>
             <TrendingUp className="h-4 w-4 text-emerald-500" />
           </div>
           <p className="text-2xl font-bold text-ink">{tasks.completion_rate}%</p>
           <p className="text-[10px] text-muted">Completion rate</p>
         </div>
 
-        <div className="card p-4 space-y-1">
+        <div className="clay-card-interactive p-4 space-y-1">
           <div className="flex items-center justify-between text-muted">
-            <span className="text-xs font-medium">On-Time Rate</span>
-            <Award className="h-4 w-4 text-brand" />
+            <span className="text-xs font-semibold">On-Time Rate</span>
+            <Award className="h-4 w-4 text-indigo-500" />
           </div>
-          <p className="text-2xl font-bold text-brand">{goals.on_time_rate}%</p>
+          <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{goals.on_time_rate}%</p>
           <p className="text-[10px] text-muted">On-time goal finishes</p>
         </div>
       </div>
 
       {/* GitHub-style Activity Heatmap (Last 180 Days) */}
-      <div className="card p-5 space-y-3">
+      <div className="clay-card p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
           <div>
-            <h2 className="text-base font-semibold text-ink">Daily Activity Heatmap</h2>
+            <h2 className="text-base font-bold text-ink">Daily Activity Heatmap</h2>
             <p className="text-xs text-muted">Consistency over the last 180 days (green indicates completed planned tasks).</p>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-muted">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
             <span>Less</span>
             <span className="h-2.5 w-2.5 rounded-sm bg-subtle" />
             <span className="h-2.5 w-2.5 rounded-sm bg-emerald-200 dark:bg-emerald-800" />
@@ -175,9 +175,9 @@ export default function AnalyticsPage() {
       {/* Charts Row */}
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Weekly Productivity Trend */}
-        <div className="card p-5 space-y-3">
+        <div className="clay-card p-5 space-y-3">
           <div>
-            <h2 className="text-base font-semibold text-ink">Weekly Task Velocity</h2>
+            <h2 className="text-base font-bold text-ink">Weekly Task Velocity</h2>
             <p className="text-xs text-muted">Tasks planned vs tasks completed over the last 8 weeks.</p>
           </div>
           <div className="h-64 w-full">
@@ -189,23 +189,24 @@ export default function AnalyticsPage() {
                   contentStyle={{
                     backgroundColor: 'rgba(20, 23, 31, 0.95)',
                     borderColor: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '12px',
+                    borderRadius: '16px',
                     color: '#fff',
                     fontSize: '12px',
+                    boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="planned" fill="#6366f1" name="Planned Tasks" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="completed" fill="#10b981" name="Completed Tasks" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="planned" fill="#6366f1" name="Planned Tasks" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="completed" fill="#10b981" name="Completed Tasks" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Category Breakdown */}
-        <div className="card p-5 space-y-3">
+        <div className="clay-card p-5 space-y-3">
           <div>
-            <h2 className="text-base font-semibold text-ink">Category Focus Breakdown</h2>
+            <h2 className="text-base font-bold text-ink">Category Focus Breakdown</h2>
             <p className="text-xs text-muted">Distribution of goals and activities across domains.</p>
           </div>
           <div className="h-64 w-full">
@@ -236,7 +237,7 @@ export default function AnalyticsPage() {
                     contentStyle={{
                       backgroundColor: 'rgba(20, 23, 31, 0.95)',
                       borderColor: 'rgba(255, 255, 255, 0.1)',
-                      borderRadius: '12px',
+                      borderRadius: '16px',
                       color: '#fff',
                       fontSize: '12px',
                     }}
@@ -250,9 +251,9 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Daily Accountability System Log Table */}
-      <div className="card p-5 space-y-3">
+      <div className="clay-card p-5 space-y-3">
         <div>
-          <h2 className="text-base font-semibold text-ink">Daily Accountability Log (Last 30 Days)</h2>
+          <h2 className="text-base font-bold text-ink">Daily Accountability Log (Last 30 Days)</h2>
           <p className="text-xs text-muted">
             End-of-day audit records calculated from actual daily tasks and stored in PostgreSQL.
           </p>
@@ -261,27 +262,27 @@ export default function AnalyticsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-line text-muted">
-                <th className="py-2.5 px-3 font-semibold">Date</th>
-                <th className="py-2.5 px-3 font-semibold">Planned</th>
-                <th className="py-2.5 px-3 font-semibold">Completed</th>
-                <th className="py-2.5 px-3 font-semibold">Pending</th>
-                <th className="py-2.5 px-3 font-semibold">Overdue</th>
-                <th className="py-2.5 px-3 font-semibold">Completion %</th>
-                <th className="py-2.5 px-3 font-semibold">Outcome</th>
+              <tr className="border-b border-line/60 text-muted">
+                <th className="py-2.5 px-3 font-bold">Date</th>
+                <th className="py-2.5 px-3 font-bold">Planned</th>
+                <th className="py-2.5 px-3 font-bold">Completed</th>
+                <th className="py-2.5 px-3 font-bold">Pending</th>
+                <th className="py-2.5 px-3 font-bold">Overdue</th>
+                <th className="py-2.5 px-3 font-bold">Completion %</th>
+                <th className="py-2.5 px-3 font-bold">Outcome</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line/40">
               {dailyRecords.map((r) => {
                 const isPerfect = r.planned > 0 && r.completed === r.planned;
                 const isZero = r.planned === 0;
                 return (
-                  <tr key={r.day} className="hover:bg-subtle/40 transition">
-                    <td className="py-2.5 px-3 font-medium text-ink">{r.day}</td>
+                  <tr key={r.day} className="hover:bg-subtle/50 transition">
+                    <td className="py-2.5 px-3 font-semibold text-ink">{r.day}</td>
                     <td className="py-2.5 px-3 text-muted">{r.planned}</td>
-                    <td className="py-2.5 px-3 font-semibold text-emerald-500">{r.completed}</td>
+                    <td className="py-2.5 px-3 font-bold text-emerald-500">{r.completed}</td>
                     <td className="py-2.5 px-3 text-muted">{r.pending}</td>
-                    <td className="py-2.5 px-3 text-red-500 font-medium">{r.overdue}</td>
+                    <td className="py-2.5 px-3 text-red-500 font-bold">{r.overdue}</td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
@@ -292,12 +293,12 @@ export default function AnalyticsPage() {
                             style={{ width: `${r.completion_pct}%` }}
                           />
                         </div>
-                        <span className="font-semibold text-ink">{r.completion_pct}%</span>
+                        <span className="font-bold text-ink">{r.completion_pct}%</span>
                       </div>
                     </td>
                     <td className="py-2.5 px-3">
                       {isPerfect ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-500">
                           ✓ Perfect Day
                         </span>
                       ) : isZero ? (

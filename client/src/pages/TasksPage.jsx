@@ -117,12 +117,14 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Daily Task Manager</h1>
-          <p className="text-xs text-muted sm:text-sm">
+          <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+            Daily Task Manager
+          </h1>
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Organize daily to-dos, recurring schedules, and keep your productivity streak alive.
           </p>
         </div>
@@ -136,68 +138,76 @@ export default function TasksPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <button
           onClick={() => setActiveTab('pending')}
-          className={`card flex items-center justify-between p-3.5 transition text-left ${
-            activeTab === 'pending' ? 'ring-2 ring-brand' : ''
+          className={`clay-card-interactive flex items-center justify-between p-4 text-left ${
+            activeTab === 'pending' ? 'ring-2 ring-indigo-500' : ''
           }`}
         >
           <div>
-            <p className="text-xs text-muted font-medium">Pending</p>
-            <p className="text-xl font-bold text-ink">{segregated.pending.length}</p>
+            <p className="text-xs font-semibold text-muted">Pending</p>
+            <p className="text-2xl font-bold text-ink">{segregated.pending.length}</p>
           </div>
-          <Circle className="h-5 w-5 text-indigo-400" />
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-500 dark:bg-indigo-900/30">
+            <Circle className="h-5 w-5" />
+          </div>
         </button>
 
         <button
           onClick={() => setActiveTab('in_progress')}
-          className={`card flex items-center justify-between p-3.5 transition text-left ${
+          className={`clay-card-interactive flex items-center justify-between p-4 text-left ${
             activeTab === 'in_progress' ? 'ring-2 ring-amber-500' : ''
           }`}
         >
           <div>
-            <p className="text-xs text-muted font-medium">In Progress</p>
-            <p className="text-xl font-bold text-amber-500">{segregated.in_progress.length}</p>
+            <p className="text-xs font-semibold text-muted">In Progress</p>
+            <p className="text-2xl font-bold text-amber-500">{segregated.in_progress.length}</p>
           </div>
-          <PlayCircle className="h-5 w-5 text-amber-500" />
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-500 dark:bg-amber-900/30">
+            <PlayCircle className="h-5 w-5" />
+          </div>
         </button>
 
         <button
           onClick={() => setActiveTab('overdue')}
-          className={`card flex items-center justify-between p-3.5 transition text-left ${
+          className={`clay-card-interactive flex items-center justify-between p-4 text-left ${
             activeTab === 'overdue' ? 'ring-2 ring-red-500' : ''
           }`}
         >
           <div>
-            <p className="text-xs text-muted font-medium">Overdue</p>
-            <p className="text-xl font-bold text-red-500">{segregated.overdue.length}</p>
+            <p className="text-xs font-semibold text-muted">Overdue</p>
+            <p className="text-2xl font-bold text-red-500">{segregated.overdue.length}</p>
           </div>
-          <AlertTriangle className="h-5 w-5 text-red-500" />
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-red-50 text-red-500 dark:bg-red-900/30">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
         </button>
 
         <button
           onClick={() => setActiveTab('completed')}
-          className={`card flex items-center justify-between p-3.5 transition text-left ${
+          className={`clay-card-interactive flex items-center justify-between p-4 text-left ${
             activeTab === 'completed' ? 'ring-2 ring-emerald-500' : ''
           }`}
         >
           <div>
-            <p className="text-xs text-muted font-medium">Completed</p>
-            <p className="text-xl font-bold text-emerald-500">{segregated.completed.length}</p>
+            <p className="text-xs font-semibold text-muted">Completed</p>
+            <p className="text-2xl font-bold text-emerald-500">{segregated.completed.length}</p>
           </div>
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-500 dark:bg-emerald-900/30">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
         </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+      <div className="clay-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         {/* Tabs */}
-        <div className="flex overflow-x-auto rounded-xl bg-subtle p-1 text-xs font-medium">
+        <div className="flex overflow-x-auto rounded-xl bg-subtle/80 p-1 text-xs font-medium">
           {['all', 'pending', 'in_progress', 'overdue', 'completed'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`rounded-lg px-3 py-1.5 capitalize transition whitespace-nowrap ${
                 activeTab === tab
-                  ? 'bg-surface text-ink shadow-sm font-semibold'
+                  ? 'bg-surface text-ink shadow-neu font-bold'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -215,14 +225,14 @@ export default function TasksPage() {
               placeholder="Search tasks..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="input !h-8 !pl-8 !text-xs"
+              className="input !min-h-[36px] !pl-8 !text-xs"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -235,7 +245,7 @@ export default function TasksPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -253,24 +263,27 @@ export default function TasksPage() {
       {!loading && displayTasks.length === 0 && (
         <EmptyState
           title="No tasks in this view"
-          body={
+          hint={
             search || categoryFilter || priorityFilter
               ? 'Try adjusting your search query or filters.'
               : 'Add your tasks for today and check them off to build your streak!'
           }
-          actionLabel="Add Task"
-          onAction={() => openQuickAdd('task')}
+          action={
+            <button className="btn-primary mt-3" onClick={() => openQuickAdd('task')}>
+              Add Task
+            </button>
+          }
         />
       )}
 
       {/* Task List Items */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {displayTasks.map((task) => {
           const isOverdue = task.status !== 'completed' && new Date(task.due_at) < now;
           return (
             <div
               key={task.id}
-              className={`card flex flex-col sm:flex-row sm:items-center justify-between p-3.5 gap-3 transition hover:border-brand/40 ${
+              className={`clay-card-interactive flex flex-col justify-between p-4 sm:flex-row sm:items-center gap-3 transition ${
                 isOverdue ? 'border-red-400/50 bg-red-500/[0.02]' : ''
               } ${task.status === 'completed' ? 'opacity-75' : ''}`}
             >
@@ -281,7 +294,7 @@ export default function TasksPage() {
                   className={`mt-0.5 shrink-0 transition ${
                     task.status === 'completed'
                       ? 'text-emerald-500'
-                      : 'text-muted hover:text-brand'
+                      : 'text-muted hover:text-indigo-600'
                   }`}
                   aria-label="Toggle completed"
                 >
@@ -297,7 +310,7 @@ export default function TasksPage() {
                     <span
                       className={`text-sm font-semibold ${
                         task.status === 'completed'
-                          ? 'line-through text-muted'
+                          ? 'line-through text-muted opacity-60'
                           : isOverdue
                           ? 'text-red-500'
                           : 'text-ink'
@@ -307,13 +320,13 @@ export default function TasksPage() {
                     </span>
                     <PriorityBadge priority={task.priority} />
                     {task.recurrence_type && task.recurrence_type !== 'none' && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium text-muted">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-semibold text-muted">
                         <Repeat className="h-3 w-3" />
                         <span className="capitalize">{task.recurrence_type}</span>
                       </span>
                     )}
                     {task.status === 'in_progress' && (
-                      <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-500">
+                      <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-500">
                         In Progress
                       </span>
                     )}
@@ -325,9 +338,9 @@ export default function TasksPage() {
 
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted">
                     {task.category_name && (
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1 font-medium">
                         <span
-                          className="h-1.5 w-1.5 rounded-full"
+                          className="h-2 w-2 rounded-full"
                           style={{ backgroundColor: task.category_color || '#6366f1' }}
                         />
                         {task.category_name}
@@ -335,8 +348,8 @@ export default function TasksPage() {
                     )}
                     <span>•</span>
                     <span
-                      className={`flex items-center gap-1 ${
-                        isOverdue ? 'font-semibold text-red-500' : ''
+                      className={`flex items-center gap-1 font-medium ${
+                        isOverdue ? 'font-bold text-red-500' : ''
                       }`}
                     >
                       <Clock className="h-3 w-3" />
@@ -352,12 +365,12 @@ export default function TasksPage() {
               </div>
 
               {/* Right: action buttons */}
-              <div className="flex items-center gap-1 self-end sm:self-center border-t sm:border-t-0 pt-2 sm:pt-0 border-line">
+              <div className="flex items-center gap-1 self-end sm:self-center border-t sm:border-t-0 pt-2 sm:pt-0 border-line/50">
                 {task.status !== 'completed' && (
                   <button
                     onClick={() => handleSetInProgress(task)}
-                    className={`btn-ghost !h-8 !px-2 !text-xs ${
-                      task.status === 'in_progress' ? 'text-amber-500 font-semibold' : ''
+                    className={`btn-ghost !min-h-[30px] !px-2 !text-xs ${
+                      task.status === 'in_progress' ? 'text-amber-500 font-bold' : ''
                     }`}
                     title="Toggle In-Progress"
                   >
@@ -370,14 +383,14 @@ export default function TasksPage() {
 
                 <button
                   onClick={() => setEditingTask(task)}
-                  className="btn-ghost !h-8 !w-8 !p-0"
+                  className="btn-ghost !min-h-[30px] !w-8 !p-0"
                   title="Edit task"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   onClick={() => handleDelete(task)}
-                  className="btn-ghost !h-8 !w-8 !p-0 text-red-400 hover:text-red-500"
+                  className="btn-ghost !min-h-[30px] !w-8 !p-0 text-red-400 hover:text-red-500"
                   title="Delete task"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

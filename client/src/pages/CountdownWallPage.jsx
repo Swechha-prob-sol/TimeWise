@@ -77,15 +77,17 @@ export default function CountdownWallPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <Flame className="h-6 w-6 text-orange-500 animate-pulse" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Digital Countdown Wall</h1>
+            <h1 className="bg-gradient-to-r from-orange-600 via-amber-600 to-indigo-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-orange-400 dark:via-amber-400 dark:to-indigo-400 sm:text-2xl">
+              Digital Countdown Wall
+            </h1>
           </div>
-          <p className="text-xs text-muted sm:text-sm">
+          <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Live digital clocks for every target. Every second counts toward your goals.
           </p>
         </div>
@@ -97,15 +99,15 @@ export default function CountdownWallPage() {
       </div>
 
       {/* Control Bar: Filters, Sorting, View Switcher */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+      <div className="clay-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Filter className="h-4 w-4 text-muted" />
-          <span className="text-xs font-medium text-muted">Filter:</span>
+          <span className="text-xs font-semibold text-muted">Filter:</span>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -118,7 +120,7 @@ export default function CountdownWallPage() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="input !h-8 !w-auto !py-0 !text-xs"
+            className="input !min-h-[36px] !w-auto !py-0 !text-xs"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -129,13 +131,13 @@ export default function CountdownWallPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <ArrowUpDown className="h-3.5 w-3.5" />
             <span>Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="input !h-8 !w-auto !py-0 !text-xs"
+              className="input !min-h-[36px] !w-auto !py-0 !text-xs"
             >
               <option value="nearest">Nearest Deadline</option>
               <option value="priority">Highest Priority</option>
@@ -143,17 +145,17 @@ export default function CountdownWallPage() {
             </select>
           </div>
 
-          <div className="flex rounded-lg border border-line bg-surface p-0.5">
+          <div className="flex rounded-xl border border-line bg-surface p-0.5 shadow-neu">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-md ${viewMode === 'grid' ? 'bg-subtle text-ink' : 'text-muted'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-subtle text-ink shadow-neu-inset' : 'text-muted hover:text-ink'}`}
               aria-label="Grid view"
             >
               <LayoutGrid className="h-4 w-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-md ${viewMode === 'list' ? 'bg-subtle text-ink' : 'text-muted'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-subtle text-ink shadow-neu-inset' : 'text-muted hover:text-ink'}`}
               aria-label="List view"
             >
               <ListIcon className="h-4 w-4" />
@@ -169,9 +171,12 @@ export default function CountdownWallPage() {
       {!loading && wallGoals.length === 0 && (
         <EmptyState
           title="Countdown Wall is empty"
-          body="Create a goal or target with a deadline to project its live digital clock here."
-          actionLabel="Create First Target"
-          onAction={() => openQuickAdd('goal')}
+          hint="Create a goal or target with a deadline to project its live digital clock here."
+          action={
+            <button className="btn-primary mt-3" onClick={() => openQuickAdd('goal')}>
+              Create First Target
+            </button>
+          }
         />
       )}
 
@@ -186,19 +191,19 @@ export default function CountdownWallPage() {
             return (
               <div
                 key={goal.id}
-                className={`card relative flex flex-col justify-between p-4 transition-all duration-300 hover:scale-[1.01] ${
-                  isVeryUrgent ? 'border-orange-500/80 shadow-[0_0_20px_rgba(249,115,22,0.2)]' : ''
+                className={`clay-card-interactive relative flex flex-col justify-between p-4 sm:p-5 ${
+                  isVeryUrgent ? 'border-orange-500/80 shadow-[0_0_24px_rgba(249,115,22,0.25)]' : ''
                 } ${isOverdue ? 'border-red-500/60' : ''} ${
-                  goal.pinned ? 'ring-2 ring-brand/40' : ''
+                  goal.pinned ? 'ring-2 ring-indigo-500/40' : ''
                 }`}
               >
                 {/* Header Strip */}
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {goal.category_name && (
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
+                          className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
                           style={{ backgroundColor: goal.category_color || '#6366f1' }}
                         >
                           {goal.category_name}
@@ -206,7 +211,7 @@ export default function CountdownWallPage() {
                       )}
                       <PriorityBadge priority={goal.priority} />
                       {isVeryUrgent && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-400 animate-pulse">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2.5 py-0.5 text-[10px] font-bold text-orange-400 animate-pulse">
                           <AlertTriangle className="h-3 w-3" /> Urgent
                         </span>
                       )}
@@ -215,7 +220,7 @@ export default function CountdownWallPage() {
                     <button
                       onClick={() => handleTogglePin(goal)}
                       className={`h-7 w-7 rounded-lg p-1.5 transition ${
-                        goal.pinned ? 'text-brand bg-brand-soft' : 'text-muted hover:bg-subtle'
+                        goal.pinned ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' : 'text-muted hover:bg-subtle'
                       }`}
                       title={goal.pinned ? 'Unpin' : 'Pin to top'}
                     >
@@ -228,7 +233,7 @@ export default function CountdownWallPage() {
                       {goal.title}
                     </h2>
                     {goal.description && (
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted">{goal.description}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{goal.description}</p>
                     )}
                   </div>
                 </div>
@@ -245,9 +250,9 @@ export default function CountdownWallPage() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="space-y-1 pt-1">
+                <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between text-[11px] text-muted">
-                    <span>
+                    <span className="font-medium">
                       {goal.milestone_total > 0
                         ? `${goal.milestone_done}/${goal.milestone_total} milestones completed`
                         : 'Goal Progress'}
@@ -256,10 +261,13 @@ export default function CountdownWallPage() {
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                     <div
-                      className={`h-full transition-all duration-500 rounded-full ${
-                        goal.progress === 100 ? 'bg-emerald-500' : 'bg-brand'
-                      }`}
-                      style={{ width: `${goal.progress}%` }}
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${goal.progress}%`,
+                        background: goal.progress === 100
+                          ? 'rgb(16 185 129)'
+                          : 'linear-gradient(90deg, rgb(var(--brand)), rgb(var(--lavender)))',
+                      }}
                     />
                   </div>
                 </div>
@@ -275,17 +283,17 @@ export default function CountdownWallPage() {
           {wallGoals.map((goal) => (
             <div
               key={goal.id}
-              className={`card flex flex-col md:flex-row md:items-center justify-between p-4 gap-4 transition hover:border-brand/40 ${
-                goal.pinned ? 'ring-2 ring-brand/30' : ''
+              className={`clay-card-interactive flex flex-col md:flex-row md:items-center justify-between p-4 gap-4 transition ${
+                goal.pinned ? 'ring-2 ring-indigo-500/30' : ''
               }`}
             >
-              <div className="space-y-1 min-w-0 flex-1">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-base font-bold text-ink">{goal.title}</h3>
                   <PriorityBadge priority={goal.priority} />
                   {goal.category_name && (
                     <span
-                      className="rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+                      className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
                       style={{ backgroundColor: goal.category_color || '#6366f1' }}
                     >
                       {goal.category_name}

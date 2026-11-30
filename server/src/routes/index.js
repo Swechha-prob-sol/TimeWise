@@ -12,6 +12,8 @@ import * as misc from '../controllers/miscController.js';
 import * as milestones from '../controllers/milestoneController.js';
 import * as calendar from '../controllers/calendarController.js';
 import * as reminders from '../controllers/reminderController.js';
+import * as exportCtrl from '../controllers/exportController.js';
+import * as smartAdd from '../controllers/smartAddController.js';
 
 const router = Router();
 
@@ -32,6 +34,11 @@ router.post('/auth/password', validate(s.passwordSchema), h(auth.changePassword)
 
 router.get('/dashboard', h(misc.dashboard));
 router.get('/analytics', h(misc.analytics));
+router.get('/export', h(exportCtrl.exportUserData));
+
+// Smart Quick Add (NLP)
+router.post('/smart-add/parse', validate(s.smartAddParseSchema), h(smartAdd.parseInput));
+router.post('/smart-add/confirm', validate(s.smartAddConfirmSchema), h(smartAdd.confirmSmartAdd));
 
 // Categories
 router.get('/categories', h(categories.list));
