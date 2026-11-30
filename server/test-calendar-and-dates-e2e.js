@@ -73,8 +73,8 @@ async function run() {
     assert.equal(c1.status, 201);
     assert.equal(c1.data.item.start_date, '2026-12-12');
     assert.equal(c1.data.item.end_date, '2026-12-17');
-    assert.equal(c1.data.item.deadline_at, '2026-12-17T18:29:00.000Z');
-    console.log('✓ Test Case 1 (12-17 Dec 2026) saved with exact dates & 23:59 IST deadline');
+    assert.equal(c1.data.item.deadline_at, '2026-12-12T18:29:00.000Z');
+    console.log('✓ Test Case 1 (12-17 Dec 2026) saved with exact dates & 12 Dec 23:59 IST countdown deadline');
 
     // 3. Test case 2: "Niharika test presentation on 8 December 2026"
     const p2 = await req(baseUrl, '/api/smart-add/parse', {
@@ -130,8 +130,8 @@ async function run() {
     assert.equal(c3.status, 201);
     assert.equal(c3.data.item.start_date, '2026-11-28');
     assert.equal(c3.data.item.end_date, '2026-12-02');
-    assert.equal(c3.data.item.deadline_at, '2026-12-02T18:29:00.000Z');
-    console.log('✓ Test Case 3 (28 Nov - 2 Dec 2026) saved with exact dates & 23:59 IST deadline');
+    assert.equal(c3.data.item.deadline_at, '2026-11-28T18:29:00.000Z');
+    console.log('✓ Test Case 3 (28 Nov - 2 Dec 2026) saved with exact dates & 28 Nov 23:59 IST countdown deadline');
 
     // 5. Create timed event, task, and milestone
     const ev = await req(baseUrl, '/api/smart-add/confirm', {
@@ -162,10 +162,11 @@ async function run() {
     });
     assert.equal(tk.status, 201);
 
-    const ms = await req(baseUrl, `/api/goals/${c2.data.item.id}/milestones`, {
+    const ms = await req(baseUrl, '/api/milestones', {
       method: 'POST',
       token,
       body: {
+        goal_id: c2.data.item.id,
         title: 'Draft outline',
         deadline_at: '2026-12-06T12:00:00.000Z',
       },
@@ -182,17 +183,20 @@ async function run() {
     const g1 = items.find((i) => i.rawId === c1.data.item.id && i.type === 'goal');
     assert.equal(g1.allDay, true);
     assert.equal(g1.start, '2026-12-12');
-    assert.equal(g1.end, '2026-12-18'); // exclusive end for FullCalendar
+    assert.equal(g1.end, '2026-12-18'); // exclusive end for FullCalendar (all 6 days 12..17)
+    assert.equal(g1.countdownDeadline, '2026-12-12T18:29:00.000Z');
 
     const g2 = items.find((i) => i.rawId === c2.data.item.id && i.type === 'goal');
     assert.equal(g2.allDay, true);
     assert.equal(g2.start, '2026-12-08');
     assert.equal(g2.end, '2026-12-08');
+    assert.equal(g2.countdownDeadline, '2026-12-08T18:29:00.000Z');
 
     const g3 = items.find((i) => i.rawId === c3.data.item.id && i.type === 'goal');
     assert.equal(g3.allDay, true);
     assert.equal(g3.start, '2026-11-28');
     assert.equal(g3.end, '2026-12-03');
+    assert.equal(g3.countdownDeadline, '2026-11-28T18:29:00.000Z');
 
     assert.ok(items.some((i) => i.type === 'event' && i.allDay === false));
     assert.ok(items.some((i) => i.type === 'task'));

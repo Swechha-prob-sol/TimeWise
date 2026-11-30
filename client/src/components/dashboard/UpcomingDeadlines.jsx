@@ -4,6 +4,7 @@ import Card from '../ui/Card.jsx';
 import { EmptyState } from '../ui/States.jsx';
 import { CategoryDot } from '../ui/Bits.jsx';
 import DigitalCountdown from '../DigitalCountdown.jsx';
+import { getGoalCountdownDeadline } from '../../utils/time.js';
 
 export default function UpcomingDeadlines({ goals, timeZone }) {
   return (
@@ -18,7 +19,7 @@ export default function UpcomingDeadlines({ goals, timeZone }) {
                 <p className="truncate text-sm font-medium">{g.title}</p>
                 <CategoryDot color={g.category_color} name={g.category_name} />
               </div>
-              <DigitalCountdown deadline={g.deadline_at} timeZone={timeZone} size="sm" showDeadline={false} />
+              <DigitalCountdown deadline={getGoalCountdownDeadline(g, timeZone)} timeZone={timeZone} size="sm" showDeadline={false} />
             </li>
           ))}
         </ul>

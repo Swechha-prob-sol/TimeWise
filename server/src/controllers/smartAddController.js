@@ -148,11 +148,12 @@ export async function confirmSmartAdd(req, res) {
   }
 
   if (type === 'goal') {
-    const targetDate = endDate || date;
-    if (!targetDate) throw badRequest('Target deadline date is required for a goal.');
-    const deadline_at = localToUtcIso(targetDate, startTime || '23:59', timeZone);
-    const effectiveStartDate = startDate || (targetDate !== date ? date : null);
-    const effectiveEndDate = targetDate;
+    const effectiveEndDate = endDate || date;
+    if (!effectiveEndDate) throw badRequest('Target deadline date is required for a goal.');
+    const effectiveStartDate = startDate || (effectiveEndDate !== date ? date : null);
+    // Countdown deadline uses the START date for date-range goals, or the single target date otherwise.
+    const countdownDate = effectiveStartDate || effectiveEndDate;
+    const deadline_at = localToUtcIso(countdownDate, startTime || '23:59', timeZone);
 
     const existing = await query(
       `SELECT id FROM goals WHERE user_id = $1 AND LOWER(title) = LOWER($2) AND deadline_at = $3 LIMIT 1`,

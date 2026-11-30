@@ -5,6 +5,7 @@ import * as milestoneModel from '../models/milestoneModel.js';
 import { query } from '../db/pool.js';
 import { notFound, badRequest } from '../utils/httpError.js';
 import { refreshForInstants } from '../services/productivityService.js';
+import { localToUtcIso } from '../services/nlpParserService.js';
 
 export async function listEvents(req, res) {
   const { from, to, category_id } = req.query;
@@ -138,6 +139,11 @@ export async function getCalendarFeed(req, res) {
     if (from && new Date(goalEnd || goalStart) < new Date(from)) continue;
     if (to && new Date(goalStart) > new Date(to)) continue;
 
+    const countdownDate = (startDateStr && endDateStr && startDateStr !== endDateStr)
+      ? startDateStr
+      : (endDateStr || deadlineDateStr);
+    const countdownDeadline = countdownDate ? localToUtcIso(countdownDate, '23:59', timeZone) : deadlineIso;
+
     items.push({
       id: `goal-${g.id}`,
       rawId: g.id,
@@ -146,6 +152,7 @@ export async function getCalendarFeed(req, res) {
       description: g.description,
       start: goalStart,
       end: goalEnd,
+      countdownDeadline,
       allDay: isAllDay,
       priority: g.priority,
       categoryName: g.category_name || 'Goal',

@@ -31,6 +31,7 @@ import { Modal } from '../components/ui/Modal.jsx';
 import {
   extractDateOnly,
   formatGoalDateRange,
+  getGoalCountdownDeadline,
   isFullDayDeadline,
   isoToLocalInput,
   localInputToISO,
@@ -425,7 +426,7 @@ export default function GoalsPage() {
                 {/* Digital Watch Countdown */}
                 <div className="my-3">
                   <DigitalCountdown
-                    deadline={goal.deadline_at}
+                    deadline={getGoalCountdownDeadline(goal, tz)}
                     completed={goal.status === 'completed'}
                     completedAt={goal.completed_at}
                     size="sm"
@@ -768,14 +769,15 @@ function EditGoalModal({ goal, categories, onClose, onSaved }) {
     setSaving(true);
     try {
       const effectiveEndDate = endDate || startDate;
+      const countdownDate = startDate || effectiveEndDate;
       let effectiveDeadlineAt;
 
       if (timingMode === 'ALL_DAY') {
-        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T23:59`, tz);
+        effectiveDeadlineAt = localInputToISO(`${countdownDate}T23:59`, tz);
       } else if (timingMode === 'SPECIFIC_TIME') {
-        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T${specificTime}`, tz);
+        effectiveDeadlineAt = localInputToISO(`${countdownDate}T${specificTime}`, tz);
       } else {
-        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T${endTime}`, tz);
+        effectiveDeadlineAt = localInputToISO(`${countdownDate}T${endTime}`, tz);
       }
 
       await goalApi.update(goal.id, {

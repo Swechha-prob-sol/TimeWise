@@ -323,7 +323,7 @@ export default function CalendarPage() {
             {(activeItem.type === 'goal' || activeItem.type === 'milestone') && (
               <div className="my-2">
                 <DigitalCountdown
-                  deadline={activeItem.start}
+                  deadline={activeItem.countdownDeadline || activeItem.start}
                   completed={activeItem.completed}
                   size="md"
                   timeZone={tz}

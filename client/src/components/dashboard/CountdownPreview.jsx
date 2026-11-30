@@ -5,6 +5,7 @@ import { EmptyState } from '../ui/States.jsx';
 import { CategoryDot, PriorityBadge, ProgressBar } from '../ui/Bits.jsx';
 import DigitalCountdown from '../DigitalCountdown.jsx';
 import { useQuickAdd } from '../../context/QuickAddContext.jsx';
+import { getGoalCountdownDeadline } from '../../utils/time.js';
 
 function GoalClock({ goal, timeZone, size }) {
   return (
@@ -16,7 +17,7 @@ function GoalClock({ goal, timeZone, size }) {
         </div>
         <PriorityBadge priority={goal.priority} />
       </div>
-      <DigitalCountdown deadline={goal.deadline_at} completed={goal.status === 'completed'} completedAt={goal.completed_at} timeZone={timeZone} size={size} />
+      <DigitalCountdown deadline={getGoalCountdownDeadline(goal, timeZone)} completed={goal.status === 'completed'} completedAt={goal.completed_at} timeZone={timeZone} size={size} />
       <div className="flex items-center gap-2 px-0.5">
         <ProgressBar value={goal.progress} />
         <span className="w-9 text-right text-xs tabular-nums text-muted">{goal.progress}%</span>

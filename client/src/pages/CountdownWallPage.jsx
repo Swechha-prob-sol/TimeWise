@@ -18,7 +18,7 @@ import { useAsync } from '../hooks/useAsync.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
 import { PriorityBadge } from '../components/ui/Bits.jsx';
 import { Spinner, EmptyState } from '../components/ui/States.jsx';
-import { formatGoalDateRange, formatDeadline } from '../utils/time.js';
+import { formatGoalDateRange, formatDeadline, getGoalCountdownDeadline } from '../utils/time.js';
 
 export default function CountdownWallPage() {
   const { user } = useAuth();
@@ -64,10 +64,10 @@ export default function CountdownWallPage() {
       }
       if (sortBy === 'urgent') {
         // Nearest active deadline first
-        return new Date(a.deadline_at) - new Date(b.deadline_at);
+        return new Date(getGoalCountdownDeadline(a, tz)) - new Date(getGoalCountdownDeadline(b, tz));
       }
       // default: nearest
-      return new Date(a.deadline_at) - new Date(b.deadline_at);
+      return new Date(getGoalCountdownDeadline(a, tz)) - new Date(getGoalCountdownDeadline(b, tz));
     });
   }, [goals, categoryFilter, priorityFilter, sortBy]);
 
@@ -185,7 +185,8 @@ export default function CountdownWallPage() {
       {viewMode === 'grid' && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {wallGoals.map((goal) => {
-            const msLeft = new Date(goal.deadline_at).getTime() - Date.now();
+            const countdownDeadline = getGoalCountdownDeadline(goal, tz);
+            const msLeft = new Date(countdownDeadline).getTime() - Date.now();
             const isVeryUrgent = goal.status === 'active' && msLeft > 0 && msLeft < 1000 * 60 * 60 * 24; // < 24h
             const isOverdue = goal.status !== 'completed' && msLeft <= 0;
 
@@ -247,7 +248,7 @@ export default function CountdownWallPage() {
                 {/* Digital Watch Countdown Body */}
                 <div className="my-3">
                   <DigitalCountdown
-                    deadline={goal.deadline_at}
+                    deadline={countdownDeadline}
                     completed={goal.status === 'completed'}
                     completedAt={goal.completed_at}
                     size="md"
@@ -318,13 +319,13 @@ export default function CountdownWallPage() {
                     </>
                   )}
                   <span>•</span>
-                  <span>Deadline: {formatDeadline(goal.deadline_at, tz)}</span>
+                  <span>Deadline: {formatDeadline(getGoalCountdownDeadline(goal, tz), tz)}</span>
                 </div>
               </div>
 
               <div className="w-full md:w-80 shrink-0">
                 <DigitalCountdown
-                  deadline={goal.deadline_at}
+                  deadline={getGoalCountdownDeadline(goal, tz)}
                   completed={goal.status === 'completed'}
                   completedAt={goal.completed_at}
                   size="sm"

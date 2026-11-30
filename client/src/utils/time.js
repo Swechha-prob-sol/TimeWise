@@ -133,3 +133,20 @@ export function isFullDayDeadline(deadlineAt, timeZone) {
   }
   return s.includes('23:59:00') || s.includes('23:59:59') || s.includes('00:00:00');
 }
+
+// Compute the countdown deadline for a goal:
+// - Date-range goals count down to the START date (preserving time, or 23:59 for Full Day)
+// - Single-day goals count down to deadline_at
+export function getGoalCountdownDeadline(goal, timeZone) {
+  if (!goal) return null;
+  const startYmd = extractDateOnly(goal.start_date, timeZone);
+  const endYmd = extractDateOnly(goal.end_date, timeZone);
+  if (startYmd && endYmd && startYmd !== endYmd) {
+    if (isFullDayDeadline(goal.deadline_at, timeZone)) {
+      return localInputToISO(`${startYmd}T23:59`, timeZone);
+    }
+    const hm = goal.deadline_at ? isoToLocalInput(goal.deadline_at, timeZone).slice(11, 16) : '23:59';
+    return localInputToISO(`${startYmd}T${hm}`, timeZone);
+  }
+  return goal.deadline_at;
+}
