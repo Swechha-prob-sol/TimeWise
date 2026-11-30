@@ -82,17 +82,17 @@ export default function CountdownWallPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Flame className="h-6 w-6 text-orange-500 animate-pulse" />
-            <h1 className="bg-gradient-to-r from-orange-600 via-amber-600 to-indigo-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-orange-400 dark:via-amber-400 dark:to-indigo-400 sm:text-2xl">
+            <span className="text-2xl animate-pulse">🌸</span>
+            <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-500 bg-clip-text text-xl font-extrabold tracking-tight text-transparent dark:from-rose-400 dark:via-pink-400 dark:to-indigo-400 sm:text-2xl">
               Digital Countdown Wall
             </h1>
           </div>
           <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
-            Live digital clocks for every target. Every second counts toward your goals.
+            Live cute cherry blossom digital clocks for every target. Every second counts toward your goals.
           </p>
         </div>
 
-        <button className="btn-primary" onClick={() => openQuickAdd('goal')}>
+        <button className="clay-sakura rounded-2xl px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-200 shadow-sm flex items-center gap-1.5" onClick={() => openQuickAdd('goal')}>
           <Plus className="h-4 w-4" />
           <span>New Target</span>
         </button>

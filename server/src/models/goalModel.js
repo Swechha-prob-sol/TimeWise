@@ -21,16 +21,17 @@ export const get = async (userId, id) =>
 
 export async function create(userId, d) {
   const { rows } = await query(
-    `INSERT INTO goals (user_id, category_id, title, description, notes, start_date, deadline_at,
+    `INSERT INTO goals (user_id, category_id, title, description, notes, start_date, end_date, deadline_at,
                         priority, progress, auto_progress, pinned)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
     [userId, d.category_id ?? null, d.title, d.description ?? '', d.notes ?? '', d.start_date ?? null,
-     d.deadline_at, d.priority ?? 'medium', d.progress ?? 0, d.auto_progress ?? true, d.pinned ?? false],
+      d.end_date ?? (d.deadline_at ? d.deadline_at.substring(0, 10) : null),
+      d.deadline_at, d.priority ?? 'medium', d.progress ?? 0, d.auto_progress ?? true, d.pinned ?? false],
   );
   return get(userId, rows[0].id);
 }
 
-const UPDATABLE = ['category_id', 'title', 'description', 'notes', 'start_date', 'deadline_at', 'priority',
+const UPDATABLE = ['category_id', 'title', 'description', 'notes', 'start_date', 'end_date', 'deadline_at', 'priority',
   'status', 'progress', 'auto_progress', 'pinned'];
 
 export async function update(userId, id, d) {
@@ -49,6 +50,21 @@ export async function update(userId, id, d) {
 
 export const remove = async (userId, id) =>
   (await query(`DELETE FROM goals WHERE id = $1 AND user_id = $2`, [id, userId])).rowCount > 0;
+
+export async function bulkRemove(userId, ids) {
+  if (!ids || !ids.length) return 0;
+  const res = await query(`DELETE FROM goals WHERE user_id = $1 AND id = ANY($2::int[])`, [userId, ids]);
+  return res.rowCount;
+}
+
+export async function removeAll(userId, { status } = {}) {
+  if (status) {
+    const res = await query(`DELETE FROM goals WHERE user_id = $1 AND status = $2`, [userId, status]);
+    return res.rowCount;
+  }
+  const res = await query(`DELETE FROM goals WHERE user_id = $1`, [userId]);
+  return res.rowCount;
+}
 
 export const belongsToUser = async (userId, id) =>
   (await query(`SELECT 1 FROM goals WHERE id = $1 AND user_id = $2`, [id, userId])).rowCount > 0;

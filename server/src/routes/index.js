@@ -14,6 +14,7 @@ import * as calendar from '../controllers/calendarController.js';
 import * as reminders from '../controllers/reminderController.js';
 import * as exportCtrl from '../controllers/exportController.js';
 import * as smartAdd from '../controllers/smartAddController.js';
+import * as aiTools from '../controllers/aiToolsController.js';
 
 const router = Router();
 
@@ -49,6 +50,8 @@ router.delete('/categories/:id', h(categories.remove));
 // Goals
 router.get('/goals', h(goals.list));
 router.post('/goals', validate(s.goalCreateSchema), h(goals.create));
+router.delete('/goals/bulk', validate(s.goalBulkDeleteSchema), h(goals.bulkRemove));
+router.delete('/goals/all', h(goals.removeAll));
 router.get('/goals/:id', h(goals.get));
 router.patch('/goals/:id', validate(s.goalUpdateSchema), h(goals.update));
 router.delete('/goals/:id', h(goals.remove));
@@ -93,5 +96,22 @@ router.post('/notifications/read-all', h(misc.readAllNotifications));
 router.post('/notifications/:id/read', h(misc.readNotification));
 router.post('/notifications/:id/snooze', h(misc.snoozeNotification));
 router.delete('/notifications/:id', h(misc.dismissNotification));
+
+// AI Tools & Accounts Tracker
+router.get('/ai-tools', h(aiTools.listTools));
+router.post('/ai-tools', validate(s.aiToolCreateSchema), h(aiTools.createTool));
+router.get('/ai-tools/telemetry', h(aiTools.getTelemetry));
+router.get('/ai-tools/sidebar-preferences', h(aiTools.getSidebarPreferences));
+router.put('/ai-tools/sidebar-preferences', validate(s.sidebarPrefSchema), h(aiTools.updateSidebarPreferences));
+router.get('/ai-tools/:id', h(aiTools.getTool));
+router.patch('/ai-tools/:id', validate(s.aiToolUpdateSchema), h(aiTools.updateTool));
+router.delete('/ai-tools/:id', h(aiTools.deleteTool));
+
+router.get('/ai-accounts', h(aiTools.listAccounts));
+router.post('/ai-accounts', validate(s.aiAccountCreateSchema), h(aiTools.createAccount));
+router.post('/ai-accounts/quota-refresh', validate(s.quotaRefreshUpdateSchema), h(aiTools.updateQuotaRefresh));
+router.get('/ai-accounts/:id', h(aiTools.getAccount));
+router.patch('/ai-accounts/:id', validate(s.aiAccountUpdateSchema), h(aiTools.updateAccount));
+router.delete('/ai-accounts/:id', h(aiTools.deleteAccount));
 
 export default router;

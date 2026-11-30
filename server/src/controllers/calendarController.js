@@ -68,10 +68,14 @@ export async function getCalendarFeed(req, res) {
     });
   }
 
-  // 2. Goals (show at deadline_at)
+  // 2. Goals (show as spanning date range if start_date exists, or full day on deadline_at)
   for (const g of goals) {
-    if (from && new Date(g.deadline_at) < new Date(from)) continue;
-    if (to && new Date(g.deadline_at) > new Date(to)) continue;
+    const isUntimedGoal = !g.deadline_at || g.deadline_at.endsWith('T23:59:00.000Z') || g.deadline_at.endsWith('T23:59:59.000Z') || g.deadline_at.endsWith('T00:00:00.000Z');
+    const goalStart = g.start_date ? `${g.start_date}T00:00:00.000Z` : (isUntimedGoal ? `${g.deadline_at.slice(0, 10)}T00:00:00.000Z` : g.deadline_at);
+    const goalEnd = g.end_date ? `${g.end_date}T23:59:59.000Z` : g.deadline_at;
+
+    if (from && new Date(goalEnd) < new Date(from)) continue;
+    if (to && new Date(goalStart) > new Date(to)) continue;
 
     items.push({
       id: `goal-${g.id}`,
@@ -79,12 +83,12 @@ export async function getCalendarFeed(req, res) {
       type: 'goal',
       title: `🎯 ${g.title}`,
       description: g.description,
-      start: g.deadline_at,
-      end: g.deadline_at,
-      allDay: false,
+      start: goalStart,
+      end: goalEnd,
+      allDay: Boolean(g.start_date || isUntimedGoal),
       priority: g.priority,
       categoryName: g.category_name || 'Goal',
-      categoryColor: g.category_color || '#6366f1',
+      categoryColor: g.category_color || '#fb7185',
       completed: g.status === 'completed',
       progress: g.progress,
       status: g.status,

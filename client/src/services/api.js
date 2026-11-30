@@ -54,7 +54,7 @@ export const api = {
   get: (url) => request('GET', url),
   post: (url, body) => request('POST', url, body ?? {}),
   patch: (url, body) => request('PATCH', url, body),
-  delete: (url) => request('DELETE', url),
+  delete: (url, body) => request('DELETE', url, body),
 };
 
 export const authApi = {
@@ -87,6 +87,8 @@ export const goalApi = {
   create: (b) => api.post('/goals', b),
   update: (id, b) => api.patch(`/goals/${id}`, b),
   remove: (id) => api.delete(`/goals/${id}`),
+  bulkRemove: (ids) => api.delete('/goals/bulk', { ids }),
+  removeAll: (status) => api.delete(`/goals/all${status ? `?status=${status}` : ''}`),
   duplicate: (id) => api.post(`/goals/${id}/duplicate`),
 };
 
@@ -146,4 +148,21 @@ export const exportApi = {
 export const smartAddApi = {
   parse: (text) => api.post('/smart-add/parse', { text }),
   confirm: (payload) => api.post('/smart-add/confirm', payload),
+};
+
+export const aiToolsApi = {
+  listTools: () => api.get('/ai-tools'),
+  createTool: (b) => api.post('/ai-tools', b),
+  getTool: (id) => api.get(`/ai-tools/${id}`),
+  updateTool: (id, b) => api.patch(`/ai-tools/${id}`, b),
+  deleteTool: (id) => api.delete(`/ai-tools/${id}`),
+  listAccounts: (qs = '') => api.get(`/ai-accounts${qs}`),
+  createAccount: (b) => api.post('/ai-accounts', b),
+  updateAccount: (id, b) => api.patch(`/ai-accounts/${id}`, b),
+  deleteAccount: (id) => api.delete(`/ai-accounts/${id}`),
+  updateQuotaRefresh: (b) => api.post('/ai-accounts/quota-refresh', b),
+  getTelemetry: () => api.get('/ai-tools/telemetry'),
+  getSidebarPreferences: () => api.get('/ai-tools/sidebar-preferences'),
+  updateSidebarPreferences: (b) => api.patch ? api.post('/ai-tools/sidebar-preferences', b) : api.put('/ai-tools/sidebar-preferences', b),
+  saveSidebarPreferences: (b) => request('PUT', '/ai-tools/sidebar-preferences', b),
 };

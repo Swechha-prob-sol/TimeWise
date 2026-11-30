@@ -5,6 +5,7 @@ import * as eventModel from '../models/eventModel.js';
 import * as goalModel from '../models/goalModel.js';
 import * as noteModel from '../models/noteModel.js';
 import * as reminderModel from '../models/reminderModel.js';
+import * as aiToolsModel from '../models/aiToolsModel.js';
 import { query } from '../db/pool.js';
 import { parseNaturalLanguage, localToUtcIso } from '../services/nlpParserService.js';
 import { badRequest } from '../utils/httpError.js';
@@ -29,6 +30,8 @@ export async function confirmSmartAdd(req, res) {
     title,
     description = '',
     date,
+    startDate,
+    endDate,
     startTime,
     endTime,
     allDay = false,
@@ -37,9 +40,81 @@ export async function confirmSmartAdd(req, res) {
     recurrence_type = 'none',
     recurrence_interval = 1,
     offset_minutes = null,
+    // AI tools & quota refresh parameters
+    toolName,
+    email,
+    refresh_at,
+    platform,
+    command,
   } = req.body;
 
   const timeZone = req.user.timezone || 'Asia/Kolkata';
+
+  // Handle command types (e.g. "delete all completed goals")
+  if (type === 'command') {
+    if (command === 'delete_completed_goals') {
+      const count = await goalModel.removeAll(req.user.id, { status: 'completed' });
+      return res.json({ type: 'command', command, count, message: `Deleted ${count} completed goals.` });
+    }
+    if (command === 'delete_all_goals') {
+      const count = await goalModel.removeAll(req.user.id);
+      return res.json({ type: 'command', command, count, message: `Deleted all ${count} goals.` });
+    }
+    return res.json({ type: 'command', command, message: 'Command executed.' });
+  }
+
+  // Handle AI Tool creation
+  if (type === 'ai_tool') {
+    const tName = toolName || title;
+    if (!tName) throw badRequest('Tool name is required');
+    const tool = await aiToolsModel.createTool(req.user.id, {
+      name: tName,
+      platform: platform || tName,
+      icon: 'bot',
+      color: '#ec4899',
+      description: description || '',
+    });
+    return res.status(201).json({ type: 'ai_tool', item: tool });
+  }
+
+  // Handle Quota Refresh update
+  if (type === 'quota_refresh') {
+    if (!email) throw badRequest('Email is required for quota refresh');
+    let effectiveRefreshAt = refresh_at;
+    if (!effectiveRefreshAt && date) {
+      effectiveRefreshAt = localToUtcIso(date, startTime || '12:00', timeZone);
+    }
+    if (!effectiveRefreshAt) throw badRequest('Refresh date/time is required');
+
+    let tool = null;
+    const effectiveToolName = toolName || 'Antigravity';
+    tool = await aiToolsModel.findToolByName(req.user.id, effectiveToolName);
+    if (!tool) {
+      tool = await aiToolsModel.createTool(req.user.id, {
+        name: effectiveToolName,
+        platform: effectiveToolName,
+        icon: 'bot',
+        color: '#ec4899',
+      });
+    }
+
+    let account = await aiToolsModel.findAccountByEmail(req.user.id, tool.id, email);
+    if (account) {
+      account = await aiToolsModel.updateAccount(req.user.id, account.id, {
+        refresh_at: effectiveRefreshAt,
+      });
+    } else {
+      account = await aiToolsModel.createAccount(req.user.id, {
+        tool_id: tool.id,
+        email,
+        label: email.split('@')[0],
+        refresh_at: effectiveRefreshAt,
+        notes: description || '',
+      });
+    }
+
+    return res.status(201).json({ type: 'quota_refresh', tool, account, item: account });
+  }
 
   if (category_id && !(await categoryModel.belongsToUser(req.user.id, category_id))) {
     throw badRequest('Unknown category');
@@ -73,8 +148,11 @@ export async function confirmSmartAdd(req, res) {
   }
 
   if (type === 'goal') {
-    if (!date) throw badRequest('Target deadline date is required for a goal.');
-    const deadline_at = localToUtcIso(date, startTime || '23:59', timeZone);
+    const targetDate = endDate || date;
+    if (!targetDate) throw badRequest('Target deadline date is required for a goal.');
+    const deadline_at = localToUtcIso(targetDate, startTime || '23:59', timeZone);
+    const effectiveStartDate = startDate || (targetDate !== date ? date : null);
+    const effectiveEndDate = targetDate;
 
     const existing = await query(
       `SELECT id FROM goals WHERE user_id = $1 AND LOWER(title) = LOWER($2) AND deadline_at = $3 LIMIT 1`,
@@ -88,6 +166,8 @@ export async function confirmSmartAdd(req, res) {
     const goal = await goalModel.create(req.user.id, {
       title,
       description,
+      start_date: effectiveStartDate,
+      end_date: effectiveEndDate,
       deadline_at,
       priority,
       category_id,

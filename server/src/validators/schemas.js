@@ -49,6 +49,7 @@ const goalBase = {
   notes: z.string().max(10000),
   category_id: id.nullable(),
   start_date: dateOnly.nullable(),
+  end_date: dateOnly.nullable(),
   deadline_at: instant,
   priority,
   progress: z.number().int().min(0).max(100),
@@ -57,6 +58,9 @@ const goalBase = {
 };
 export const goalCreateSchema = z.object(goalBase).partial().required({ title: true, deadline_at: true });
 export const goalUpdateSchema = z.object({ ...goalBase, status: z.enum(['active', 'paused', 'completed']) }).partial();
+export const goalBulkDeleteSchema = z.object({
+  ids: z.array(id).min(1, 'At least one goal ID must be provided'),
+});
 
 const taskBase = {
   title: z.string().trim().min(1).max(200),
@@ -126,10 +130,12 @@ export const smartAddParseSchema = z.object({
 });
 
 export const smartAddConfirmSchema = z.object({
-  type: z.enum(['task', 'event', 'goal', 'reminder']),
-  title: z.string().trim().min(1).max(200),
+  type: z.enum(['task', 'event', 'goal', 'reminder', 'ai_tool', 'quota_refresh', 'command']),
+  title: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(5000).optional().default(''),
   date: dateOnly.nullable().optional(),
+  startDate: dateOnly.nullable().optional(),
+  endDate: dateOnly.nullable().optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
   endTime: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
   allDay: z.boolean().optional().default(false),
@@ -138,4 +144,46 @@ export const smartAddConfirmSchema = z.object({
   recurrence_type: z.enum(['none', 'daily', 'weekly', 'monthly', 'custom']).optional().default('none'),
   recurrence_interval: z.number().int().min(1).max(365).optional().default(1),
   offset_minutes: z.number().int().nullable().optional(),
+  // AI tools & quota refresh
+  toolName: z.string().optional(),
+  email: z.string().optional(),
+  refresh_at: instant.optional(),
+  platform: z.string().optional(),
+  command: z.string().optional(),
+});
+
+export const aiToolCreateSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  platform: z.string().max(100).optional(),
+  icon: z.string().max(50).optional().default('bot'),
+  color: z.string().max(30).optional().default('#ec4899'),
+  description: z.string().max(1000).optional().default(''),
+  is_pinned: z.boolean().optional().default(false),
+});
+
+export const aiToolUpdateSchema = aiToolCreateSchema.partial();
+
+export const aiAccountCreateSchema = z.object({
+  tool_id: id,
+  email: z.string().trim().email().max(255),
+  label: z.string().max(100).optional(),
+  refresh_at: instant.nullable().optional(),
+  notes: z.string().max(2000).optional().default(''),
+  is_active: z.boolean().optional().default(true),
+});
+
+export const aiAccountUpdateSchema = aiAccountCreateSchema.partial();
+
+export const quotaRefreshUpdateSchema = z.object({
+  toolName: z.string().optional(),
+  email: z.string().trim().email(),
+  refresh_at: instant,
+  notes: z.string().optional(),
+  rawSnippet: z.string().optional(),
+});
+
+export const sidebarPrefSchema = z.object({
+  custom_order: z.array(z.string()).optional(),
+  hidden_items: z.array(z.string()).optional(),
+  custom_labels: z.record(z.string()).optional(),
 });

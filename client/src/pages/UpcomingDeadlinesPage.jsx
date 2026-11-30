@@ -286,11 +286,11 @@ export default function UpcomingDeadlinesPage() {
                       </div>
 
                       {/* Right: Individual Digital Countdown */}
-                      <div className="w-full lg:w-80 shrink-0">
+                      <div className="w-full lg:w-96 shrink-0">
                         <DigitalCountdown
                           deadline={item.deadline}
                           completed={item.completed}
-                          size="sm"
+                          size="md"
                           timeZone={tz}
                         />
                       </div>

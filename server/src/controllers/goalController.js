@@ -42,6 +42,21 @@ export async function remove(req, res) {
   res.json({ ok: true });
 }
 
+export async function bulkRemove(req, res) {
+  const { ids } = req.body;
+  if (!Array.isArray(ids) || !ids.length) {
+    throw badRequest('ids must be a non-empty array of numbers');
+  }
+  const count = await goalModel.bulkRemove(req.user.id, ids.map(Number));
+  res.json({ ok: true, count });
+}
+
+export async function removeAll(req, res) {
+  const { status } = req.query;
+  const count = await goalModel.removeAll(req.user.id, { status });
+  res.json({ ok: true, count });
+}
+
 export async function duplicate(req, res) {
   const goalId = Number(req.params.id);
   const existing = await goalModel.get(req.user.id, goalId);

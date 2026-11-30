@@ -2,7 +2,6 @@ import * as chrono from 'chrono-node';
 
 /**
  * Computes the UTC offset in minutes for a given IANA timezone at a given Date.
- * Positive means ahead of UTC (e.g., Asia/Kolkata -> +330).
  */
 function getTimezoneOffsetMinutes(timeZone, date = new Date()) {
   try {
@@ -51,8 +50,7 @@ function formatInTimezone(date, timeZone) {
 export function localToUtcIso(dateStr, timeStr, timeZone) {
   if (!dateStr) return null;
   const [y, m, d] = dateStr.split('-').map(Number);
-  const [hh, mm] = (timeStr || '09:00').split(':').map(Number);
-  // Create a UTC date with the wall-clock components, then subtract the timezone offset
+  const [hh, mm] = (timeStr || '23:59').split(':').map(Number);
   const approxUtc = new Date(Date.UTC(y, m - 1, d, hh, mm, 0, 0));
   const offsetMins = getTimezoneOffsetMinutes(timeZone, approxUtc);
   return new Date(approxUtc.getTime() - offsetMins * 60_000).toISOString();
@@ -91,7 +89,7 @@ const CATEGORY_KEYWORDS = [
 
 function detectCategory(text, userCategories = []) {
   const lower = text.toLowerCase();
-  let matchedName = 'Other';
+  let matchedName = 'Personal Goals';
   for (const group of CATEGORY_KEYWORDS) {
     if (group.words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lower))) {
       matchedName = group.name;
@@ -99,7 +97,6 @@ function detectCategory(text, userCategories = []) {
     }
   }
 
-  // Also check if user's own custom category names appear in text
   for (const cat of userCategories) {
     if (lower.includes(cat.name.toLowerCase())) {
       return { category_id: cat.id, category_name: cat.name };
@@ -109,7 +106,7 @@ function detectCategory(text, userCategories = []) {
   const found = userCategories.find((c) => c.name.toLowerCase() === matchedName.toLowerCase());
   if (found) return { category_id: found.id, category_name: found.name };
 
-  const fallback = userCategories.find((c) => c.name.toLowerCase() === 'other') || userCategories[0];
+  const fallback = userCategories.find((c) => c.name.toLowerCase() === 'personal goals') || userCategories[0];
   return fallback ? { category_id: fallback.id, category_name: fallback.name } : { category_id: null, category_name: matchedName };
 }
 
@@ -121,57 +118,225 @@ function detectPriority(text) {
   return 'medium';
 }
 
-function detectRecurrence(text) {
+/**
+ * Months map for range parser
+ */
+const MONTHS = {
+  january: 1, jan: 1,
+  february: 2, feb: 2,
+  march: 3, mar: 3,
+  april: 4, apr: 4,
+  may: 5,
+  june: 6, jun: 6,
+  july: 7, jul: 7,
+  august: 8, aug: 8,
+  september: 9, sep: 9, sept: 9,
+  october: 10, oct: 10,
+  november: 11, nov: 11,
+  december: 12, dec: 12,
+};
+
+/**
+ * Extracts explicit date range like:
+ * - "12-17 December"
+ * - "12 to 17 December"
+ * - "12th to 17th December"
+ * - "12 December to 17 December"
+ * - "From 12 December till 17 December"
+ * - "between 12 and 17 December"
+ */
+function extractExplicitDateRange(text, now = new Date()) {
+  const currentYear = now.getFullYear();
+
+  // Pattern 1: "between 12 and 17 December (2026)?" or "from 12 to/till 17 December" or "12-17 December"
+  const p1 = /(?:(?:between|from)\s+)?(\d{1,2})(?:st|nd|rd|th)?\s*(?:to|-|till|until|through|and)\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)(?:\s+(\d{4}))?/i;
+  const m1 = text.match(p1);
+  if (m1) {
+    const monthName = m1[3].toLowerCase();
+    const monthNum = MONTHS[monthName];
+    if (monthNum) {
+      const d1 = parseInt(m1[1], 10);
+      const d2 = parseInt(m1[2], 10);
+      let year = m1[4] ? parseInt(m1[4], 10) : currentYear;
+
+      // If month has passed significantly this year and no year given, consider next year
+      if (!m1[4] && monthNum < now.getMonth() + 1 && (now.getMonth() + 1 - monthNum > 2)) {
+        year = currentYear + 1;
+      }
+
+      const startDay = String(Math.min(d1, d2)).padStart(2, '0');
+      const endDay = String(Math.max(d1, d2)).padStart(2, '0');
+      const mm = String(monthNum).padStart(2, '0');
+
+      return {
+        matchedText: m1[0],
+        startDate: `${year}-${mm}-${startDay}`,
+        endDate: `${year}-${mm}-${endDay}`,
+        hasRange: true,
+      };
+    }
+  }
+
+  // Pattern 2: "12 December to 17 December" or "from 28 November till 3 December"
+  const p2 = /(?:from\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)(?:\s+(\d{4}))?\s*(?:to|-|till|until|through)\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)(?:\s+(\d{4}))?/i;
+  const m2 = text.match(p2);
+  if (m2) {
+    const mNum1 = MONTHS[m2[2].toLowerCase()];
+    const mNum2 = MONTHS[m2[5].toLowerCase()];
+    if (mNum1 && mNum2) {
+      const d1 = parseInt(m2[1], 10);
+      const d2 = parseInt(m2[4], 10);
+      const y1 = m2[3] ? parseInt(m2[3], 10) : currentYear;
+      const y2 = m2[6] ? parseInt(m2[6], 10) : (mNum2 < mNum1 ? y1 + 1 : y1);
+
+      return {
+        matchedText: m2[0],
+        startDate: `${y1}-${String(mNum1).padStart(2, '0')}-${String(d1).padStart(2, '0')}`,
+        endDate: `${y2}-${String(mNum2).padStart(2, '0')}-${String(d2).padStart(2, '0')}`,
+        hasRange: true,
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Recognizes Quota Refresh messages pasted from AI coding tools
+ */
+export function extractQuotaRefresh(text) {
+  const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i);
+  if (!emailMatch) return null;
+  const email = emailMatch[0];
+
   const lower = text.toLowerCase();
-  if (/\b(every\s*day|daily)\b/.test(lower)) {
-    return { recurrence_type: 'daily', recurrence_interval: 1, matched: lower.match(/\b(every\s*day|daily)\b/i)?.[0] };
+  const isQuota = /\b(quota|refresh|resets?|limit|baseline|plan'?s)\b/i.test(lower);
+  if (!isQuota) return null;
+
+  // Identify tool name
+  let toolName = null;
+  if (/antigravity/i.test(lower)) toolName = 'Antigravity';
+  else if (/cursor/i.test(lower)) toolName = 'Cursor';
+  else if (/copilot/i.test(lower)) toolName = 'GitHub Copilot';
+  else if (/claude/i.test(lower)) toolName = 'Claude';
+  else if (/windsurf/i.test(lower)) toolName = 'Windsurf';
+  else if (/replit/i.test(lower)) toolName = 'Replit';
+  else if (/chatgpt|openai/i.test(lower)) toolName = 'ChatGPT';
+  else if (/gemini/i.test(lower)) toolName = 'Gemini';
+  else if (/baseline\s+quota|baseline/i.test(lower)) {
+    toolName = 'Antigravity';
   }
-  const weekdayMatch = text.match(/\bevery\s+((?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)(?:\s*(?:,|and|&)\s*(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?))*)/i);
-  if (weekdayMatch) {
-    return { recurrence_type: 'weekly', recurrence_interval: 1, matched: weekdayMatch[0], note: `Repeats ${weekdayMatch[0]}` };
+
+  // Check for explicit "in <tool>"
+  const inToolMatch = text.match(/\bin\s+([A-Za-z0-9_\-\s]+?)(?:[\.\,\n]|$)/i);
+  if (inToolMatch && !toolName) {
+    const candidate = inToolMatch[1].trim();
+    if (candidate.length > 1 && candidate.length < 30) {
+      toolName = candidate;
+    }
   }
-  if (/\b(every\s*week|weekly)\b/.test(lower)) {
-    return { recurrence_type: 'weekly', recurrence_interval: 1, matched: lower.match(/\b(every\s*week|weekly)\b/i)?.[0] };
+
+  // Parse date and time from quota message
+  let refreshDate = null;
+  let refreshTime = null;
+
+  // 1. Numeric format: "12/6/2026, 1:42:20 PM" or "12/6/2026 13:42:20"
+  const numericMatch = text.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if (numericMatch) {
+    const m = parseInt(numericMatch[1], 10);
+    const d = parseInt(numericMatch[2], 10);
+    let y = parseInt(numericMatch[3], 10);
+    if (y < 100) y += 2000;
+    let hh = parseInt(numericMatch[4], 10);
+    const mm = String(parseInt(numericMatch[5], 10)).padStart(2, '0');
+    const ss = String(numericMatch[6] ? parseInt(numericMatch[6], 10) : 0).padStart(2, '0');
+    const meridiem = numericMatch[7]?.toUpperCase();
+
+    if (meridiem === 'PM' && hh < 12) hh += 12;
+    if (meridiem === 'AM' && hh === 12) hh = 0;
+
+    refreshDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    refreshTime = `${String(hh).padStart(2, '0')}:${mm}:${ss}`;
+  } else {
+    // 2. Try chrono-node parsing for natural expressions like "15 December 2026 at 10:30 AM" or "tomorrow at 5 PM"
+    const parsed = chrono.parse(text);
+    if (parsed.length > 0) {
+      const best = parsed.find((p) => p.start.isCertain('hour')) || parsed[0];
+      const dObj = best.start.date();
+      refreshDate = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+      refreshTime = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}:00`;
+    }
   }
-  if (/\b(every\s*month|monthly)\b/.test(lower)) {
-    return { recurrence_type: 'monthly', recurrence_interval: 1, matched: lower.match(/\b(every\s*month|monthly)\b/i)?.[0] };
-  }
-  return { recurrence_type: 'none', recurrence_interval: 1, matched: null };
+
+  return {
+    isQuotaRefresh: true,
+    email,
+    toolName,
+    refreshDate,
+    refreshTime,
+    rawText: text,
+  };
 }
 
-function detectDurationMinutes(text) {
-  const match = text.match(/\bfor\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
-  if (!match) return { minutes: null, matched: null };
-  const val = parseFloat(match[1]);
-  const unit = match[2].toLowerCase();
-  const minutes = unit.startsWith('h') ? Math.round(val * 60) : Math.round(val);
-  return { minutes, matched: match[0] };
+/**
+ * Recognizes AI Tool creation commands:
+ * e.g. "Add Antigravity", "Add Cursor", "Add Claude", "Add another AI tool called Replit"
+ */
+export function extractAIToolAdd(text) {
+  const trimmed = text.trim();
+  const lower = trimmed.toLowerCase();
+
+  // Guard against regular tasks / goals with "add" like "add milk to cart" or "add project"
+  const m = trimmed.match(/^\s*(?:add|create)\s+(?:an?\s+)?(?:ai\s+tool\s+(?:called\s+)?|tool\s+)?([A-Za-z0-9_\-\s.]+?)(?:\s+(?:to\s+sidebar|in\s+sidebar|account))?[\.\s]*$/i);
+  if (m) {
+    const name = m[1].trim();
+    const knownTools = ['antigravity', 'cursor', 'claude', 'windsurf', 'copilot', 'github copilot', 'replit', 'chatgpt', 'openai', 'gemini', 'devin', 'v0'];
+    const lowerName = name.toLowerCase();
+
+    // If explicit "ai tool" phrase was in prompt OR it matches a known tool name
+    const hasAiExplicit = /\b(ai\s+tool|ai\s+coding)\b/i.test(trimmed);
+    const isKnown = knownTools.includes(lowerName);
+
+    if (hasAiExplicit || isKnown) {
+      // Capitalize tool name properly
+      const cleanName = isKnown
+        ? (lowerName === 'github copilot' ? 'GitHub Copilot' : lowerName === 'chatgpt' ? 'ChatGPT' : lowerName.charAt(0).toUpperCase() + lowerName.slice(1))
+        : name.charAt(0).toUpperCase() + name.slice(1);
+
+      return {
+        isToolAdd: true,
+        toolName: cleanName,
+      };
+    }
+  }
+  return null;
 }
 
-function detectReminderOffset(text) {
-  const match = text.match(/\b(\d+)\s*(days?|hours?|hrs?|minutes?|mins?)\s+before\b/i);
-  if (!match) return { offsetMinutes: null, matched: null };
-  const val = parseInt(match[1], 10);
-  const unit = match[2].toLowerCase();
-  let offsetMinutes = val;
-  if (unit.startsWith('h')) offsetMinutes = val * 60;
-  else if (unit.startsWith('d')) offsetMinutes = val * 1440;
-  return { offsetMinutes, matched: match[0] };
-}
+/**
+ * Recognizes natural-language commands for goals or accounts
+ */
+export function extractCommand(text) {
+  const lower = text.trim().toLowerCase();
 
-function detectType(text, { hasTimeRange, hasStartTime, hasReminderPhrase, isRecurring }) {
-  const lower = text.toLowerCase();
-  if (hasReminderPhrase || /^\s*remind\s+me\b/i.test(lower)) return 'reminder';
-  if (isRecurring) return 'task';
-  if (/\b(goal|target|achieve|milestone|this\s+year|this\s+month|long[- ]term)\b/.test(lower)) return 'goal';
+  if (/^(?:delete|remove)\s+(?:all\s+)?completed\s+goals?[\.\s]*$/i.test(lower)) {
+    return { isCommand: true, command: 'delete_completed_goals', description: 'Delete all completed goals' };
+  }
+  if (/^(?:delete|remove)\s+all\s+goals?[\.\s]*$/i.test(lower)) {
+    return { isCommand: true, command: 'delete_all_goals', description: 'Delete all goals (requires confirmation)' };
+  }
+  if (/^show\s+(?:all\s+)?(?:my\s+)?ai\s+accounts?[\.\s]*$/i.test(lower)) {
+    return { isCommand: true, command: 'show_ai_accounts', targetUrl: '/ai-tools' };
+  }
+  if (/^show\s+(?:accounts\s+whose\s+quota\s+refreshes\s+today|accounts\s+refreshing\s+today)[\.\s]*$/i.test(lower)) {
+    return { isCommand: true, command: 'show_ai_accounts_today', targetUrl: '/ai-tools?filter=today' };
+  }
 
-  const isActionTask = /^\s*(complete|finish|submit|buy|do|write|read|revise|solve|prepare|fix|clean|send|pay|call)\b/i.test(lower);
-  const isEventWord = /\b(exam|st1|st2|test|meeting|presentation|ppt|seminar|workshop|lecture|class|interview|appointment|hackathon|party|ceremony)\b/i.test(lower);
+  const deleteGoalMatch = text.match(/^(?:delete|remove)\s+(?:my\s+)?(.+?)\s+goal[\.\s]*$/i);
+  if (deleteGoalMatch) {
+    return { isCommand: true, command: 'delete_goal_by_title', targetTitle: deleteGoalMatch[1].trim() };
+  }
 
-  if (hasTimeRange) return 'event';
-  if (isEventWord && !isActionTask) return 'event';
-  if (hasStartTime && /\b(with|at)\b/i.test(lower) && !isActionTask) return 'event';
-  return 'task';
+  return null;
 }
 
 function cleanTitle(rawText, phrasesToRemove) {
@@ -180,209 +345,171 @@ function cleanTitle(rawText, phrasesToRemove) {
     if (!phrase) continue;
     title = title.replace(phrase, ' ');
   }
-  // Remove leading "remind me to", "schedule", "add", "create"
   title = title.replace(/^\s*(?:please\s+)?(?:remind\s+me\s+(?:to)?|schedule|add\s+(?:a|an)?|create\s+(?:a|an)?)\s+/i, '');
-  // Remove dangling prepositions at start or end
   title = title.replace(/\s+\b(?:on|at|by|for|from|to|before)\s*$/i, '');
   title = title.replace(/^\s*(?:on|at|by|for|from)\s+/i, '');
-  // Collapse whitespace and trim trailing punctuation
   title = title.replace(/\s+/g, ' ').replace(/^[,\-.:;\s]+|[,\-.:;\s]+$/g, '').trim();
 
   if (!title) return rawText.trim();
-  // Capitalize first letter
   return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
 /**
- * Rule-based + chrono-node NLP parser.
+ * Core natural language parsing function.
+ * PART 1: DEFAULT ITEM TYPE IS GOAL!
  */
-function parseWithChrono(text, { timeZone = 'Asia/Kolkata', categories = [], now = new Date() }) {
-  const offsetMins = getTimezoneOffsetMinutes(timeZone, now);
-  const results = chrono.parse(text, { instant: now, timezone: offsetMins }, { forwardDate: true });
-
-  const recurrence = detectRecurrence(text);
-  const duration = detectDurationMinutes(text);
-  const reminderOffset = detectReminderOffset(text);
-  const hasReminderPhrase = /\b(remind\s+me|reminder)\b/i.test(text);
-
-  let date = null;
-  let startTime = null;
-  let endTime = null;
-  let allDay = true;
-  const needsClarification = [];
-  const phrasesToRemove = [recurrence.matched, duration.matched, reminderOffset.matched];
-
-  if (results.length > 0) {
-    for (const r of results) {
-      phrasesToRemove.push(r.text);
-    }
-
-    // Find the best date result and the best time/range result
-    const dateResult = results.find((r) => r.start.isCertain('day') || r.start.isCertain('month') || r.start.isCertain('weekday')) || results[0];
-    const timeResult = results.find((r) => r.start.isCertain('hour'));
-
-    const dateObj = dateResult.start.date();
-    date = formatInTimezone(dateObj, timeZone).date;
-
-    if (timeResult) {
-      const startDateObj = timeResult.start.date();
-      const formattedStart = formatInTimezone(startDateObj, timeZone);
-      startTime = formattedStart.time;
-      allDay = false;
-      if (!timeResult.start.isCertain('meridiem')) {
-        const hourVal = timeResult.start.get('hour');
-        if (hourVal >= 1 && hourVal <= 12) {
-          needsClarification.push('meridiem');
-        }
-      }
-
-      if (timeResult.end && timeResult.end.isCertain('hour')) {
-        endTime = formatInTimezone(timeResult.end.date(), timeZone).time;
-      } else if (duration.minutes) {
-        const endDateObj = new Date(startDateObj.getTime() + duration.minutes * 60_000);
-        endTime = formatInTimezone(endDateObj, timeZone).time;
-      }
-    }
-  } else if (recurrence.recurrence_type !== 'none') {
-    // For recurring items like "Gym every Monday, Wednesday, Friday at 7 am",
-    // chrono might not match "every Monday..." as a single date if "every" precedes it,
-    // so check for standalone time or weekday.
-    const timeOnly = chrono.parse(text.replace(/\bevery\b/gi, ''), { instant: now, timezone: offsetMins }, { forwardDate: true });
-    if (timeOnly.length > 0) {
-      const f = timeOnly[0];
-      const dObj = f.start.date();
-      const fmt = formatInTimezone(dObj, timeZone);
-      date = fmt.date;
-      if (f.start.isCertain('hour')) {
-        startTime = fmt.time;
-        allDay = false;
-      }
-      phrasesToRemove.push(f.text);
-    }
-  }
-
-  if (!date && !hasReminderPhrase) {
-    needsClarification.push('date');
-  }
-
-  const type = detectType(text, {
-    hasTimeRange: Boolean(startTime && endTime && !duration.minutes),
-    hasStartTime: Boolean(startTime),
-    hasReminderPhrase,
-    isRecurring: recurrence.recurrence_type !== 'none',
-  });
-
-  const { category_id, category_name } = detectCategory(text, categories);
-  const priority = detectPriority(text);
-  const title = cleanTitle(text, phrasesToRemove);
-
-  const notesParts = [];
-  if (recurrence.note) notesParts.push(recurrence.note);
-  if (duration.minutes) notesParts.push(`Duration: ${duration.minutes} min`);
-  if (reminderOffset.offsetMinutes) notesParts.push(`Reminder: ${reminderOffset.matched}`);
-
-  return {
-    rawText: text,
-    type,
-    title,
-    description: notesParts.join(' • '),
-    date,
-    startTime,
-    endTime,
-    allDay,
-    priority,
-    category_id,
-    category_name,
-    recurrence_type: recurrence.recurrence_type,
-    recurrence_interval: recurrence.recurrence_interval,
-    offset_minutes: reminderOffset.offsetMinutes,
-    needsClarification,
-    parser: 'chrono-nlp',
-  };
-}
-
-/**
- * Optional Gemini API enhancement if GEMINI_API_KEY is configured in environment.
- */
-async function parseWithGemini(text, { timeZone, categories, now }) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
-
-  const catNames = categories.map((c) => c.name).join(', ');
-  const nowLocal = formatInTimezone(now, timeZone);
-  const prompt = `You are a structured task & calendar parser for TimeWise.
-Current date/time in user's timezone (${timeZone}): ${nowLocal.date} ${nowLocal.time}.
-Available categories: ${catNames || 'Academics, Projects, Coding & DSA, Career & Placements, Personal Goals, Health & Fitness, Important Events, Other'}.
-
-Parse this user input into JSON only (no markdown):
-Input: "${text.replace(/"/g, '\\"')}"
-
-Return JSON with exact keys:
-{
-  "type": "task" | "event" | "goal" | "reminder",
-  "title": string (clean concise title without date/time words),
-  "description": string (any extra context like person name, duration, recurrence note),
-  "date": "YYYY-MM-DD" | null (null if not specified; never invent a date),
-  "startTime": "HH:MM" (24h) | null,
-  "endTime": "HH:MM" (24h) | null,
-  "allDay": boolean,
-  "priority": "low" | "medium" | "high" | "critical",
-  "category_name": string (closest from available categories),
-  "recurrence_type": "none" | "daily" | "weekly" | "monthly",
-  "offset_minutes": number | null (for "X days/hours before" reminders),
-  "needsClarification": string[] (e.g. ["date"] if date missing, ["meridiem"] if AM/PM unclear)
-}`;
-
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
-        }),
-      }
-    );
-    if (!res.ok) return null;
-    const json = await res.json();
-    const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const matchedCat = categories.find(
-      (c) => c.name.toLowerCase() === String(parsed.category_name || '').toLowerCase()
-    );
-    return {
-      rawText: text,
-      type: ['task', 'event', 'goal', 'reminder'].includes(parsed.type) ? parsed.type : 'task',
-      title: parsed.title || text.trim(),
-      description: parsed.description || '',
-      date: /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || '') ? parsed.date : null,
-      startTime: /^\d{2}:\d{2}$/.test(parsed.startTime || '') ? parsed.startTime : null,
-      endTime: /^\d{2}:\d{2}$/.test(parsed.endTime || '') ? parsed.endTime : null,
-      allDay: Boolean(parsed.allDay ?? !parsed.startTime),
-      priority: ['low', 'medium', 'high', 'critical'].includes(parsed.priority) ? parsed.priority : 'medium',
-      category_id: matchedCat?.id ?? null,
-      category_name: matchedCat?.name ?? parsed.category_name ?? 'Other',
-      recurrence_type: ['none', 'daily', 'weekly', 'monthly'].includes(parsed.recurrence_type) ? parsed.recurrence_type : 'none',
-      recurrence_interval: 1,
-      offset_minutes: typeof parsed.offset_minutes === 'number' ? parsed.offset_minutes : null,
-      needsClarification: Array.isArray(parsed.needsClarification) ? parsed.needsClarification : [],
-      parser: 'gemini',
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function parseNaturalLanguage(text, options = {}) {
   const now = options.now || new Date();
   const timeZone = options.timeZone || 'Asia/Kolkata';
   const categories = options.categories || [];
+  const trimmed = text.trim();
 
-  const geminiResult = await parseWithGemini(text, { timeZone, categories, now });
-  if (geminiResult) return geminiResult;
+  // 1. Check if it's an AI tool add command (e.g. "Add Antigravity")
+  const toolAdd = extractAIToolAdd(trimmed);
+  if (toolAdd) {
+    return {
+      rawText: trimmed,
+      type: 'ai_tool',
+      toolName: toolAdd.toolName,
+      title: `Add ${toolAdd.toolName} to AI Tools`,
+      description: `Create ${toolAdd.toolName} and add it to the sidebar.`,
+      needsClarification: [],
+      parser: 'timewise-tool-engine',
+    };
+  }
 
-  return parseWithChrono(text, { timeZone, categories, now });
+  // 2. Check if it's a Quota Refresh message
+  const quota = extractQuotaRefresh(trimmed);
+  if (quota) {
+    const needsClarification = [];
+    if (!quota.toolName) needsClarification.push('tool');
+    if (!quota.refreshDate) needsClarification.push('date');
+
+    const dtIso = quota.refreshDate
+      ? localToUtcIso(quota.refreshDate, quota.refreshTime?.slice(0, 5) || '12:00', timeZone)
+      : null;
+
+    return {
+      rawText: trimmed,
+      type: 'quota_refresh',
+      email: quota.email,
+      toolName: quota.toolName || 'Unknown AI Tool',
+      title: `${quota.toolName || 'AI Tool'} Quota Refresh: ${quota.email}`,
+      description: `Baseline quota refresh for ${quota.email} on ${quota.refreshDate || 'scheduled date'}.`,
+      date: quota.refreshDate,
+      startTime: quota.refreshTime?.slice(0, 5) || '12:00',
+      refresh_at: dtIso,
+      needsClarification,
+      parser: 'timewise-quota-engine',
+    };
+  }
+
+  // 3. Check if it's a direct command
+  const cmd = extractCommand(trimmed);
+  if (cmd) {
+    return {
+      rawText: trimmed,
+      type: 'command',
+      command: cmd.command,
+      title: cmd.description || trimmed,
+      targetUrl: cmd.targetUrl,
+      targetTitle: cmd.targetTitle,
+      needsClarification: [],
+      parser: 'timewise-command-engine',
+    };
+  }
+
+  // 4. Check for explicit Date Range (PART 2)
+  const range = extractExplicitDateRange(trimmed, now);
+  const offsetMins = getTimezoneOffsetMinutes(timeZone, now);
+  const chronoResults = chrono.parse(trimmed, { instant: now, timezone: offsetMins }, { forwardDate: true });
+
+  let startDate = range?.startDate || null;
+  let endDate = range?.endDate || null;
+  let date = endDate || null;
+  let startTime = null;
+  let endTime = null;
+  let allDay = true;
+  const needsClarification = [];
+  const phrasesToRemove = [];
+
+  if (range) {
+    phrasesToRemove.push(range.matchedText);
+  }
+
+  if (chronoResults.length > 0) {
+    for (const r of chronoResults) {
+      phrasesToRemove.push(r.text);
+    }
+
+    if (!endDate) {
+      const dateResult = chronoResults.find((r) => r.start.isCertain('day') || r.start.isCertain('month') || r.start.isCertain('weekday')) || chronoResults[0];
+      const dateObj = dateResult.start.date();
+      date = formatInTimezone(dateObj, timeZone).date;
+      endDate = date;
+
+      // If chrono parsed a range with end date
+      if (dateResult.end && dateResult.end.isCertain('day')) {
+        startDate = date;
+        endDate = formatInTimezone(dateResult.end.date(), timeZone).date;
+        date = endDate;
+      }
+    }
+
+    const timeResult = chronoResults.find((r) => r.start.isCertain('hour'));
+    if (timeResult) {
+      const startD = timeResult.start.date();
+      startTime = formatInTimezone(startD, timeZone).time;
+      allDay = false;
+      if (timeResult.end && timeResult.end.isCertain('hour')) {
+        endTime = formatInTimezone(timeResult.end.date(), timeZone).time;
+      }
+    }
+  }
+
+  if (!date && !range) {
+    needsClarification.push('date');
+  }
+
+  // PART 1: DEFAULT IS GOAL!
+  // Only override to task/event if explicitly specified by user prefix
+  const lower = trimmed.toLowerCase();
+  let type = 'goal'; // DEFAULT
+
+  if (/^\s*(?:task|todo):\s*/i.test(lower) || /\b(every\s*day|daily|every\s*week)\b/i.test(lower)) {
+    type = 'task';
+  } else if (/^\s*(?:event|meeting):\s*/i.test(lower)) {
+    type = 'event';
+  } else if (/^\s*remind\s+me\b/i.test(lower)) {
+    type = 'reminder';
+  }
+
+  const { category_id, category_name } = detectCategory(trimmed, categories);
+  const priority = detectPriority(trimmed);
+  const title = cleanTitle(trimmed, phrasesToRemove);
+
+  // FULL DAY IS DEFAULT TIMING whenever time is not explicitly specified
+  const isFullDay = !startTime;
+
+  return {
+    rawText: trimmed,
+    type,
+    title,
+    description: range ? `Date range: ${startDate} to ${endDate}` : '',
+    startDate: startDate || null,
+    endDate: endDate || date || null,
+    date: date || endDate || null,
+    startTime: startTime || null,
+    endTime: endTime || null,
+    allDay: isFullDay,
+    is_full_day: isFullDay,
+    timing_type: isFullDay ? 'ALL_DAY' : (endTime ? 'RANGE' : 'SPECIFIC_TIME'),
+    priority,
+    category_id,
+    category_name,
+    hasDateRange: Boolean(startDate && endDate && startDate !== endDate),
+    hasRange: Boolean(startDate && endDate && startDate !== endDate),
+    needsClarification,
+    parser: 'timewise-smart-engine',
+  };
 }

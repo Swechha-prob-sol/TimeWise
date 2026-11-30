@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS goals (
   description   TEXT NOT NULL DEFAULT '',
   notes         TEXT NOT NULL DEFAULT '',
   start_date    DATE,
+  end_date      DATE,
   deadline_at   TIMESTAMPTZ NOT NULL,
   priority      TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low','medium','high','critical')),
   status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','completed')),
@@ -94,19 +95,17 @@ CREATE TABLE IF NOT EXISTS calendar_events (
 );
 CREATE INDEX IF NOT EXISTS events_user_start ON calendar_events(user_id, start_at);
 
--- Reminders are polymorphic: target_type + target_id. remind_at is always an absolute instant.
--- offset_minutes is kept (when set) so the reminder can be recomputed if the deadline moves.
 CREATE TABLE IF NOT EXISTS reminders (
   id             SERIAL PRIMARY KEY,
   user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   target_type    TEXT NOT NULL CHECK (target_type IN ('goal','task','milestone','event')),
   target_id      INTEGER NOT NULL,
-  offset_minutes INTEGER,                       -- NULL = custom absolute time
+  offset_minutes INTEGER,
   remind_at      TIMESTAMPTZ NOT NULL,
   status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','dismissed')),
   sent_at        TIMESTAMPTZ,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (target_type, target_id, remind_at)   -- prevents duplicate reminders
+  UNIQUE (target_type, target_id, remind_at)
 );
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders(status, remind_at);
 CREATE INDEX IF NOT EXISTS reminders_target ON reminders(target_type, target_id);
@@ -124,7 +123,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   dismissed   BOOLEAN NOT NULL DEFAULT FALSE,
   snoozed_until TIMESTAMPTZ,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (user_id, dedupe_key)                 -- prevents duplicate notifications
+  UNIQUE (user_id, dedupe_key)
 );
 CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, created_at DESC);
 
@@ -149,8 +148,6 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- One row per user per local calendar day, written by the end-of-day job and refreshed
--- whenever a task changes (so the current day is always live).
 CREATE TABLE IF NOT EXISTS productivity_records (
   id         SERIAL PRIMARY KEY,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -162,4 +159,56 @@ CREATE TABLE IF NOT EXISTS productivity_records (
   completion_pct SMALLINT NOT NULL DEFAULT 0,
   finalized  BOOLEAN NOT NULL DEFAULT FALSE,
   UNIQUE (user_id, day)
+);
+
+-- AI Tools & Account Tracker
+CREATE TABLE IF NOT EXISTS ai_tools (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  icon TEXT DEFAULT 'bot',
+  color TEXT DEFAULT '#ec4899',
+  in_sidebar BOOLEAN NOT NULL DEFAULT true,
+  sidebar_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (user_id, slug)
+);
+CREATE INDEX IF NOT EXISTS ai_tools_user ON ai_tools(user_id, sidebar_order ASC);
+
+CREATE TABLE IF NOT EXISTS ai_tool_accounts (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tool_id INTEGER NOT NULL REFERENCES ai_tools(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  label TEXT DEFAULT '',
+  refresh_at TIMESTAMPTZ,
+  notes TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'exhausted', 'refreshing_soon', 'due')),
+  last_refreshed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (user_id, tool_id, email)
+);
+CREATE INDEX IF NOT EXISTS ai_tool_accounts_user_refresh ON ai_tool_accounts(user_id, refresh_at ASC);
+
+CREATE TABLE IF NOT EXISTS ai_tool_refresh_history (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account_id INTEGER NOT NULL REFERENCES ai_tool_accounts(id) ON DELETE CASCADE,
+  refresh_at TIMESTAMPTZ NOT NULL,
+  raw_message TEXT DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ai_tool_refresh_hist ON ai_tool_refresh_history(account_id, created_at DESC);
+
+-- Custom dynamic sidebar preferences
+CREATE TABLE IF NOT EXISTS sidebar_preferences (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE UNIQUE,
+  custom_order JSONB NOT NULL DEFAULT '[]'::jsonb,
+  hidden_items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  custom_labels JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

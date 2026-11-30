@@ -45,10 +45,10 @@ async function run() {
     assert.equal(parsed1.data.parsed.date, '2026-12-08');
     assert.equal(parsed1.data.parsed.category_name, 'Academics');
 
-    // 3. Smart Add Confirm (saves to PostgreSQL)
+    // 3. Smart Add Confirm (saves to PostgreSQL) - now defaults to goal as requested in PART 1
     const confirm1 = await api('POST', '/smart-add/confirm', parsed1.data.parsed);
     assert.equal(confirm1.status, 201);
-    assert.equal(confirm1.data.type, 'event');
+    assert.equal(confirm1.data.type, 'goal');
 
     // 4. Duplicate prevention check
     const confirmDup = await api('POST', '/smart-add/confirm', parsed1.data.parsed);
@@ -61,15 +61,15 @@ async function run() {
     const login = await api('POST', '/auth/login', { email, password: 'Password123!' });
     assert.equal(login.status, 200);
 
-    const events = await api('GET', '/events');
-    assert.equal(events.status, 200);
-    assert.equal(events.data.events.length, 1);
-    assert.match(events.data.events[0].title, /PPT presentation of DBMS Niharika/i);
+    const goals = await api('GET', '/goals');
+    assert.equal(goals.status, 200);
+    assert.equal(goals.data.goals.length, 1);
+    assert.match(goals.data.goals[0].title, /PPT presentation of DBMS Niharika/i);
 
     // 6. Data Export endpoint
     const exp = await api('GET', '/export');
     assert.equal(exp.status, 200);
-    assert.equal(exp.data.data.calendar_events.length, 1);
+    assert.equal(exp.data.data.goals.length, 1);
     assert.equal(exp.data.user.email, email);
 
     console.log('ALL NEW FEATURE E2E TESTS PASSED!');

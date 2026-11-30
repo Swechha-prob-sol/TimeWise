@@ -17,6 +17,7 @@ import RoadmapPage from './pages/RoadmapPage.jsx';
 import NotesPage from './pages/NotesPage.jsx';
 import AnalyticsPage from './pages/AnalyticsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import AIToolsPage from './pages/AIToolsPage.jsx';
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/goals" element={<GoalsPage />} />
         <Route path="/tasks" element={<TasksPage />} />
+        <Route path="/ai-tools" element={<AIToolsPage />} />
         <Route path="/countdown-wall" element={<CountdownWallPage />} />
         <Route path="/upcoming" element={<UpcomingDeadlinesPage />} />
         <Route path="/roadmap" element={<RoadmapPage />} />

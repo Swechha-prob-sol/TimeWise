@@ -4,16 +4,18 @@ import { smartAddApi, categoryApi } from '../services/api.js';
 import { useQuickAdd } from '../context/QuickAddContext.jsx';
 
 const EXAMPLES = [
-  '8 December PPT presentation of DBMS Niharika',
-  '28 Nov SDE ST2 exam on 10:40 am to 11:40 am',
-  'Complete Java assignment tomorrow by 8 pm',
-  'Gym every Monday, Wednesday, Friday at 7 am',
+  'Prepare for SDE exam from 12 to 17 December',
+  'Complete DBMS preparation by 8 December',
+  'Add Antigravity',
+  'Learn React by 25 December',
 ];
 
 const TYPES = [
+  { id: 'goal', label: '🌸 Goal' },
   { id: 'task', label: 'Task' },
   { id: 'event', label: 'Calendar Event' },
-  { id: 'goal', label: 'Goal' },
+  { id: 'ai_tool', label: 'AI Tool' },
+  { id: 'quota_refresh', label: 'Quota Reset' },
   { id: 'reminder', label: 'Reminder' },
 ];
 
@@ -102,10 +104,12 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
     try {
       const { parsed } = await smartAddApi.parse(trimmed);
       setDraft({
-        type: parsed.type || 'task',
+        type: parsed.type || 'goal',
         title: parsed.title || trimmed,
         description: parsed.description || '',
         date: parsed.date || '',
+        startDate: parsed.startDate || '',
+        endDate: parsed.endDate || '',
         startTime: parsed.startTime || '',
         endTime: parsed.endTime || '',
         allDay: Boolean(parsed.allDay),
@@ -114,6 +118,10 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
         recurrence_type: parsed.recurrence_type || 'none',
         recurrence_interval: parsed.recurrence_interval || 1,
         offset_minutes: parsed.offset_minutes ?? null,
+        toolName: parsed.toolName || '',
+        email: parsed.email || '',
+        refresh_at: parsed.refresh_at || null,
+        command: parsed.command || '',
         needsClarification: parsed.needsClarification || [],
       });
     } catch (err) {
@@ -127,7 +135,7 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
     e.preventDefault();
     if (!draft) return;
 
-    if (draft.type !== 'reminder' && !draft.date) {
+    if (draft.type !== 'reminder' && draft.type !== 'ai_tool' && draft.type !== 'command' && !draft.date && !draft.endDate && draft.type !== 'quota_refresh') {
       setError('Please select a date before saving.');
       return;
     }
@@ -137,9 +145,11 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
     try {
       const res = await smartAddApi.confirm({
         type: draft.type,
-        title: draft.title.trim(),
+        title: draft.title?.trim() || '',
         description: draft.description,
         date: draft.date || null,
+        startDate: draft.startDate || null,
+        endDate: draft.endDate || null,
         startTime: draft.startTime || null,
         endTime: draft.endTime || null,
         allDay: !draft.startTime,
@@ -148,14 +158,19 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
         recurrence_type: draft.recurrence_type || 'none',
         recurrence_interval: draft.recurrence_interval || 1,
         offset_minutes: draft.offset_minutes ?? null,
+        toolName: draft.toolName || undefined,
+        email: draft.email || undefined,
+        refresh_at: draft.refresh_at || undefined,
+        command: draft.command || undefined,
       });
 
       setDraft(null);
       setText('');
       setSuccessMsg(
-        res.duplicate
+        res.message ||
+        (res.duplicate
           ? `"${res.item?.title || draft.title}" is already saved.`
-          : `Saved "${res.item?.title || draft.title}" to your ${draft.type === 'event' ? 'Calendar' : draft.type + 's'}!`
+          : `Saved "${res.item?.title || draft.title || draft.toolName}" successfully!`)
       );
       setTimeout(() => setSuccessMsg(''), 4000);
       notifyCreated();
@@ -317,7 +332,7 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="label text-xs" htmlFor="sqa-title">Title</label>
+              <label className="label text-xs" htmlFor="sqa-title">Title / Name</label>
               <input
                 id="sqa-title"
                 className="input"
@@ -328,43 +343,89 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
               />
             </div>
 
-            <div>
-              <label className="label flex items-center gap-1 text-xs" htmlFor="sqa-date">
-                <Calendar className="h-3 w-3" /> Date
-              </label>
-              <input
-                id="sqa-date"
-                type="date"
-                className="input"
-                value={draft.date}
-                onChange={(e) => updateDraft({ date: e.target.value })}
-                required={draft.type !== 'reminder'}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
+            {/* Date Range or Single Date */}
+            {draft.startDate && draft.endDate ? (
+              <div className="sm:col-span-2 grid grid-cols-2 gap-2 rounded-2xl bg-rose-50/60 p-2.5 dark:bg-rose-950/20">
+                <div>
+                  <label className="label flex items-center gap-1 text-xs text-rose-700 dark:text-rose-300">
+                    <Calendar className="h-3 w-3" /> Start Date
+                  </label>
+                  <input
+                    type="date"
+                    className="input"
+                    value={draft.startDate}
+                    onChange={(e) => updateDraft({ startDate: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="label flex items-center gap-1 text-xs text-rose-700 dark:text-rose-300">
+                    <Calendar className="h-3 w-3" /> End Date (Deadline)
+                  </label>
+                  <input
+                    type="date"
+                    className="input"
+                    value={draft.endDate}
+                    onChange={(e) => updateDraft({ endDate: e.target.value, date: e.target.value })}
+                  />
+                </div>
+              </div>
+            ) : (
               <div>
-                <label className="label flex items-center gap-1 text-xs" htmlFor="sqa-start">
-                  <Clock className="h-3 w-3" /> Start
+                <label className="label flex items-center gap-1 text-xs" htmlFor="sqa-date">
+                  <Calendar className="h-3 w-3" /> Date / Deadline
                 </label>
                 <input
-                  id="sqa-start"
-                  type="time"
+                  id="sqa-date"
+                  type="date"
                   className="input"
-                  value={draft.startTime}
-                  onChange={(e) => updateDraft({ startTime: e.target.value })}
+                  value={draft.date}
+                  onChange={(e) => updateDraft({ date: e.target.value })}
+                  required={draft.type !== 'reminder' && draft.type !== 'ai_tool' && draft.type !== 'quota_refresh'}
                 />
               </div>
-              <div>
-                <label className="label text-xs" htmlFor="sqa-end">End</label>
-                <input
-                  id="sqa-end"
-                  type="time"
-                  className="input"
-                  value={draft.endTime}
-                  onChange={(e) => updateDraft({ endTime: e.target.value })}
-                />
+            )}
+
+            {/* Timing Mode / Details */}
+            <div className="sm:col-span-2 rounded-2xl bg-rose-50/40 p-3 border border-rose-200/50 dark:bg-rose-950/20 dark:border-rose-900/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                  🌸 Timing: {draft.allDay ? 'Full Day (Default)' : 'Specific Time'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateDraft({ allDay: !draft.allDay, startTime: draft.allDay ? '09:00' : '' })}
+                  className="rounded-lg bg-surface px-2.5 py-1 text-[11px] font-semibold text-rose-600 shadow-xs hover:bg-subtle"
+                >
+                  {draft.allDay ? 'Change to Specific Time' : 'Switch to Full Day'}
+                </button>
               </div>
+
+              {!draft.allDay && (
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div>
+                    <label className="label flex items-center gap-1 text-xs" htmlFor="sqa-start">
+                      <Clock className="h-3 w-3" /> Start Time
+                    </label>
+                    <input
+                      id="sqa-start"
+                      type="time"
+                      className="input"
+                      value={draft.startTime}
+                      onChange={(e) => updateDraft({ startTime: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="label text-xs" htmlFor="sqa-end">End Time (Optional)</label>
+                    <input
+                      id="sqa-end"
+                      type="time"
+                      className="input"
+                      value={draft.endTime}
+                      onChange={(e) => updateDraft({ endTime: e.target.value })}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
