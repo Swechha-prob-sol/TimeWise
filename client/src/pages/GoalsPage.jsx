@@ -28,6 +28,13 @@ import { useAsync } from '../hooks/useAsync.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
 import { PriorityBadge } from '../components/ui/Bits.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import {
+  extractDateOnly,
+  formatGoalDateRange,
+  isFullDayDeadline,
+  isoToLocalInput,
+  localInputToISO,
+} from '../utils/time.js';
 import { Spinner, EmptyState } from '../components/ui/States.jsx';
 
 export default function GoalsPage() {
@@ -156,15 +163,7 @@ export default function GoalsPage() {
     }
   };
 
-  const formatDateRange = (startDate, deadlineAt) => {
-    if (!deadlineAt) return null;
-    const end = new Date(deadlineAt);
-    const endStr = end.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-    if (!startDate) return endStr;
-    const start = new Date(startDate);
-    const startStr = start.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-    return `${startStr} – ${endStr}`;
-  };
+  const formatDateRange = (goal) => formatGoalDateRange(goal, tz);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -409,9 +408,9 @@ export default function GoalsPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        <span>{formatDateRange(goal.start_date, goal.deadline_at)}</span>
+                        <span>{formatDateRange(goal)}</span>
                       </div>
-                      {(!goal.deadline_at || goal.deadline_at.includes('23:59:00') || goal.deadline_at.includes('23:59:59') || goal.deadline_at.includes('00:00:00') || goal.start_date) && (
+                      {isFullDayDeadline(goal.deadline_at, tz) && (
                         <span className="rounded-md bg-rose-100 px-1.5 py-0.2 text-[10px] font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
                           Full Day
                         </span>
@@ -572,9 +571,9 @@ export default function GoalsPage() {
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                       <span className="flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
                         <Calendar className="h-3 w-3" />
-                        {formatDateRange(goal.start_date, goal.deadline_at)}
+                        {formatDateRange(goal)}
                       </span>
-                      {(!goal.deadline_at || goal.deadline_at.includes('23:59:00') || goal.deadline_at.includes('23:59:59') || goal.deadline_at.includes('00:00:00') || goal.start_date) && (
+                      {isFullDayDeadline(goal.deadline_at, tz) && (
                         <span className="rounded-md bg-rose-100 px-1.5 py-0.2 text-[9px] font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
                           Full Day
                         </span>
@@ -661,7 +660,7 @@ export default function GoalsPage() {
             <div className="rounded-xl bg-subtle/50 p-3 text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400">
                 <Calendar className="h-3.5 w-3.5" />
-                <span>Date Range: {formatDateRange(viewingGoal.start_date, viewingGoal.deadline_at)}</span>
+                <span>Date Range: {formatDateRange(viewingGoal)}</span>
               </div>
             </div>
 
@@ -732,27 +731,27 @@ export default function GoalsPage() {
 }
 
 function EditGoalModal({ goal, categories, onClose, onSaved }) {
+  const { user } = useAuth();
+  const tz = user.timezone || 'Asia/Kolkata';
+
   const [title, setTitle] = useState(goal.title);
   const [description, setDescription] = useState(goal.description || '');
   const [notes, setNotes] = useState(goal.notes || '');
   const [categoryId, setCategoryId] = useState(goal.category_id || '');
   const [priority, setPriority] = useState(goal.priority || 'medium');
 
-  // Detect whether existing deadline is Full Day (e.g. 23:59:00 or untimed) or specific time
-  const initialIsFullDay = !goal.deadline_at || goal.deadline_at.includes('23:59:00') || goal.deadline_at.includes('23:59:59') || goal.deadline_at.includes('00:00:00');
+  // Detect whether existing deadline is Full Day (23:59 or 00:00 in user's timezone) or specific time
+  const initialIsFullDay = isFullDayDeadline(goal.deadline_at, tz);
   const [timingMode, setTimingMode] = useState(initialIsFullDay ? 'ALL_DAY' : 'SPECIFIC_TIME');
 
-  const [startDate, setStartDate] = useState(
-    goal.start_date ? new Date(goal.start_date).toISOString().slice(0, 10) : ''
-  );
+  const [startDate, setStartDate] = useState(extractDateOnly(goal.start_date, tz));
   const [endDate, setEndDate] = useState(
-    goal.end_date ? new Date(goal.end_date).toISOString().slice(0, 10) : (goal.deadline_at ? new Date(goal.deadline_at).toISOString().slice(0, 10) : '')
+    extractDateOnly(goal.end_date, tz) || extractDateOnly(goal.deadline_at, tz)
   );
 
   const [specificTime, setSpecificTime] = useState(() => {
     if (!initialIsFullDay && goal.deadline_at) {
-      const d = new Date(goal.deadline_at);
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return isoToLocalInput(goal.deadline_at, tz).slice(11, 16);
     }
     return '12:00';
   });
@@ -772,11 +771,11 @@ function EditGoalModal({ goal, categories, onClose, onSaved }) {
       let effectiveDeadlineAt;
 
       if (timingMode === 'ALL_DAY') {
-        effectiveDeadlineAt = new Date(`${effectiveEndDate}T23:59:59.000Z`).toISOString();
+        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T23:59`, tz);
       } else if (timingMode === 'SPECIFIC_TIME') {
-        effectiveDeadlineAt = new Date(`${effectiveEndDate}T${specificTime}:00`).toISOString();
+        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T${specificTime}`, tz);
       } else {
-        effectiveDeadlineAt = new Date(`${effectiveEndDate}T${endTime}:00`).toISOString();
+        effectiveDeadlineAt = localInputToISO(`${effectiveEndDate}T${endTime}`, tz);
       }
 
       await goalApi.update(goal.id, {

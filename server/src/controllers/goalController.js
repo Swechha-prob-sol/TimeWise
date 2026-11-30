@@ -70,6 +70,7 @@ export async function duplicate(req, res) {
     description: existing.description,
     notes: existing.notes,
     start_date: existing.start_date,
+    end_date: existing.end_date,
     deadline_at: existing.deadline_at,
     priority: existing.priority,
     progress: 0,

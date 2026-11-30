@@ -8,6 +8,7 @@ import { Spinner } from '../ui/States.jsx';
 import { goalApi, taskApi } from '../../services/api.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useQuickAdd } from '../../context/QuickAddContext.jsx';
+import { extractDateOnly, addDaysToYmd } from '../../utils/time.js';
 
 // Compact month view fed by real goals and tasks. Clicking a day opens the full calendar page.
 export default function CalendarPreview({ timeZone }) {
@@ -24,10 +25,22 @@ export default function CalendarPreview({ timeZone }) {
   const events = useMemo(() => {
     if (!data) return [];
     return [
-      ...data.goals.map((g) => ({ id: `g${g.id}`, title: g.title, start: g.deadline_at, color: g.category_color || '#6366f1', allDay: true })),
-      ...data.tasks.map((t) => ({ id: `t${t.id}`, title: t.title, start: t.due_at, color: t.category_color || '#64748b', allDay: true })),
+      ...data.goals.map((g) => {
+        const endYmd = extractDateOnly(g.end_date, timeZone) || extractDateOnly(g.deadline_at, timeZone);
+        const startYmd = extractDateOnly(g.start_date, timeZone) || endYmd;
+        const hasRange = startYmd && endYmd && startYmd !== endYmd;
+        return {
+          id: `g${g.id}`,
+          title: g.title,
+          start: startYmd || g.deadline_at,
+          end: hasRange ? addDaysToYmd(endYmd, 1) : (endYmd || g.deadline_at),
+          color: g.category_color || '#fb7185',
+          allDay: true,
+        };
+      }),
+      ...data.tasks.map((t) => ({ id: `t${t.id}`, title: t.title, start: t.due_at, color: t.category_color || '#10b981', allDay: true })),
     ];
-  }, [data]);
+  }, [data, timeZone]);
 
   return (
     <Card title="Calendar" bodyClass="p-2 sm:p-4" action={<button className="text-xs font-medium text-brand hover:underline" onClick={() => navigate('/calendar')}>Open</button>}>

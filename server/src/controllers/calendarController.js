@@ -33,11 +33,42 @@ export async function removeEvent(req, res) {
 }
 
 /**
+ * Convert a DATE string ('YYYY-MM-DD'), Date object, or ISO timestamp into a 'YYYY-MM-DD'
+ * date-only string in the user's timezone without shifting dates across UTC boundaries.
+ */
+function toDateOnlyStr(val, timeZone = 'Asia/Kolkata') {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const d = new Date(trimmed);
+    if (!Number.isNaN(d.getTime())) {
+      return new Intl.DateTimeFormat('en-CA', { timeZone }).format(d);
+    }
+    return trimmed.slice(0, 10);
+  }
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(val);
+  }
+  return String(val).slice(0, 10);
+}
+
+/**
+ * Add calendar days to a 'YYYY-MM-DD' string using pure UTC calendar math.
+ */
+function addDaysToYmd(ymd, days) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
  * Unified calendar feed combining events, goals, tasks, and milestones.
  */
 export async function getCalendarFeed(req, res) {
   const { from, to, category_id, priority } = req.query;
   const userId = req.user.id;
+  const timeZone = req.user.timezone || 'Asia/Kolkata';
   const categoryId = category_id ? Number(category_id) : undefined;
 
   const [events, goals, tasks, milestones] = await Promise.all([
@@ -68,13 +99,43 @@ export async function getCalendarFeed(req, res) {
     });
   }
 
-  // 2. Goals (show as spanning date range if start_date exists, or full day on deadline_at)
+  // 2. Goals (show as spanning date range if start_date exists, or full day on end_date/deadline_at)
   for (const g of goals) {
-    const isUntimedGoal = !g.deadline_at || g.deadline_at.endsWith('T23:59:00.000Z') || g.deadline_at.endsWith('T23:59:59.000Z') || g.deadline_at.endsWith('T00:00:00.000Z');
-    const goalStart = g.start_date ? `${g.start_date}T00:00:00.000Z` : (isUntimedGoal ? `${g.deadline_at.slice(0, 10)}T00:00:00.000Z` : g.deadline_at);
-    const goalEnd = g.end_date ? `${g.end_date}T23:59:59.000Z` : g.deadline_at;
+    const deadlineIso = g.deadline_at instanceof Date ? g.deadline_at.toISOString() : (g.deadline_at ? String(g.deadline_at) : '');
 
-    if (from && new Date(goalEnd) < new Date(from)) continue;
+    // For FullCalendar full-day rendering, use exact YYYY-MM-DD strings without UTC shifting
+    const startDateStr = toDateOnlyStr(g.start_date, timeZone);
+    const deadlineDateStr = toDateOnlyStr(g.deadline_at, timeZone);
+    const endDateStr = toDateOnlyStr(g.end_date, timeZone) || deadlineDateStr;
+
+    let goalStart;
+    let goalEnd;
+    let isAllDay = false;
+
+    // Always prefer allDay rendering using date strings — avoids timezone shift issues.
+    // If end_date is set, use it directly as allDay full-day event.
+    // If a date range (start_date → end_date), render as spanning band with exclusive end for FullCalendar.
+    if (endDateStr) {
+      isAllDay = true;
+      if (startDateStr && startDateStr !== endDateStr) {
+        // Multi-day range: start_date → end_date (end exclusive for FullCalendar)
+        goalStart = startDateStr;
+        goalEnd = addDaysToYmd(endDateStr, 1);
+      } else {
+        // Single-date goal: show on the deadline date as a full-day block
+        goalStart = endDateStr;
+        goalEnd = endDateStr;
+      }
+    } else if (deadlineDateStr) {
+      isAllDay = true;
+      goalStart = deadlineDateStr;
+      goalEnd = deadlineDateStr;
+    } else {
+      goalStart = deadlineIso;
+      goalEnd = deadlineIso;
+    }
+
+    if (from && new Date(goalEnd || goalStart) < new Date(from)) continue;
     if (to && new Date(goalStart) > new Date(to)) continue;
 
     items.push({
@@ -85,7 +146,7 @@ export async function getCalendarFeed(req, res) {
       description: g.description,
       start: goalStart,
       end: goalEnd,
-      allDay: Boolean(g.start_date || isUntimedGoal),
+      allDay: isAllDay,
       priority: g.priority,
       categoryName: g.category_name || 'Goal',
       categoryColor: g.category_color || '#fb7185',

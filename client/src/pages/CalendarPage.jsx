@@ -27,6 +27,7 @@ import { useAsync } from '../hooks/useAsync.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
 import { PriorityBadge } from '../components/ui/Bits.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { extractDateOnly, formatDateOnly } from '../utils/time.js';
 
 export default function CalendarPage() {
   const { user } = useAuth();
@@ -87,6 +88,14 @@ export default function CalendarPage() {
   const handleNext = () => calendarRef.current?.getApi()?.next();
   const handleToday = () => calendarRef.current?.getApi()?.today();
 
+  // Cherry Blossom type-based colours
+  const TYPE_COLORS = {
+    goal:      { bg: '#fb7185', border: '#f43f5e' }, // Cherry blossom pink
+    task:      { bg: '#34d399', border: '#10b981' }, // Mint green
+    milestone: { bg: '#fbbf24', border: '#f59e0b' }, // Peach/amber
+    event:     { bg: '#38bdf8', border: '#0ea5e9' }, // Baby blue
+  };
+
   // Filter items by type on client side if needed
   const filteredEvents = feedItems
     .filter((item) => {
@@ -94,14 +103,15 @@ export default function CalendarPage() {
       return true;
     })
     .map((item) => {
+      const colors = TYPE_COLORS[item.type] || { bg: '#fb7185', border: '#f43f5e' };
       return {
         id: item.id,
         title: item.title,
         start: item.start,
         end: item.end,
         allDay: item.allDay,
-        backgroundColor: item.categoryColor || '#6366f1',
-        borderColor: item.categoryColor || '#6366f1',
+        backgroundColor: colors.bg,
+        borderColor: colors.border,
         textColor: '#ffffff',
         extendedProps: item,
       };
@@ -135,8 +145,15 @@ export default function CalendarPage() {
   // Date cell click -> quick add on that date or open day agenda
   const handleDateClick = (info) => {
     const itemsOnDate = feedItems.filter((i) => {
-      const d = new Date(i.start).toISOString().split('T')[0];
-      return d === info.dateStr;
+      const startYmd = extractDateOnly(i.start, tz);
+      if (!startYmd) return false;
+      if (i.allDay && i.end) {
+        const endYmd = extractDateOnly(i.end, tz);
+        if (endYmd > startYmd) {
+          return info.dateStr >= startYmd && info.dateStr < endYmd;
+        }
+      }
+      return startYmd === info.dateStr;
     });
 
     if (itemsOnDate.length > 0) {
@@ -152,10 +169,10 @@ export default function CalendarPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+            <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 bg-clip-text text-xl font-bold tracking-tight text-transparent sm:text-2xl">
               {title || 'Calendar'}
             </h1>
-            {loading && <span className="inline-block h-2 w-2 animate-ping rounded-full bg-indigo-500" />}
+            {loading && <span className="inline-block h-2 w-2 animate-ping rounded-full bg-rose-400" />}
           </div>
           <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">
             Manage tasks, deadlines, milestones, and events in one unified interactive timeline.
@@ -169,7 +186,7 @@ export default function CalendarPage() {
               onClick={() => changeView('dayGridMonth')}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 currentView === 'dayGridMonth'
-                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-sm'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -179,7 +196,7 @@ export default function CalendarPage() {
               onClick={() => changeView('timeGridWeek')}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 currentView === 'timeGridWeek'
-                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-sm'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -189,7 +206,7 @@ export default function CalendarPage() {
               onClick={() => changeView('timeGridDay')}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                 currentView === 'timeGridDay'
-                  ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-sm'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -266,10 +283,10 @@ export default function CalendarPage() {
 
         {/* Legend */}
         <div className="hidden items-center gap-3 text-xs font-medium text-muted md:flex">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-indigo-500" /> Goal</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Task</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Milestone</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Event</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-400" /> Goal</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Task</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Milestone</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Event</span>
         </div>
       </div>
 
@@ -317,7 +334,7 @@ export default function CalendarPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white shadow-sm"
-                style={{ backgroundColor: activeItem.categoryColor || '#6366f1' }}
+                style={{ backgroundColor: activeItem.categoryColor || '#fb7185' }}
               >
                 {activeItem.categoryName}
               </span>
@@ -338,8 +355,13 @@ export default function CalendarPage() {
 
             <div className="rounded-2xl border border-line/60 bg-subtle/50 p-3.5 text-xs text-muted space-y-1">
               <div className="flex items-center gap-2">
-                <Clock className="h-3.5 w-3.5 text-indigo-500" />
-                <span className="font-medium">Scheduled: {new Date(activeItem.start).toLocaleString()}</span>
+                <Clock className="h-3.5 w-3.5 text-rose-400" />
+                <span className="font-medium">
+                  Scheduled:{' '}
+                  {activeItem.allDay
+                    ? formatDateOnly(extractDateOnly(activeItem.start, tz))
+                    : new Date(activeItem.start).toLocaleString()}
+                </span>
               </div>
               {activeItem.progress !== undefined && (
                 <div className="font-medium">Progress: {activeItem.progress}%</div>
@@ -421,7 +443,7 @@ export default function CalendarPage() {
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.categoryColor || '#6366f1' }}
+                      style={{ backgroundColor: item.categoryColor || '#fb7185' }}
                     />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-ink">{item.title}</p>

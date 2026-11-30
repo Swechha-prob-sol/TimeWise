@@ -75,3 +75,61 @@ export const defaultDeadlineInput = (timeZone, daysAhead = 1, hour = 18) => {
   const base = isoToLocalInput(new Date(Date.now() + daysAhead * 86400000).toISOString(), timeZone);
   return `${base.slice(0, 11)}${pad(hour)}:00`;
 };
+
+// Extract a 'YYYY-MM-DD' date-only string without shifting pure dates across timezones.
+export function extractDateOnly(val, timeZone) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (timeZone) {
+    const d = new Date(s);
+    if (!Number.isNaN(d.getTime())) {
+      return new Intl.DateTimeFormat('en-CA', { timeZone }).format(d);
+    }
+  }
+  return s.slice(0, 10);
+}
+
+// Add calendar days to a 'YYYY-MM-DD' string using pure UTC calendar math.
+export function addDaysToYmd(ymd, days) {
+  if (!ymd) return '';
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+// Format a 'YYYY-MM-DD' date-only string without timezone conversion.
+export function formatDateOnly(ymd, { includeYear = true } = {}) {
+  if (!ymd) return '';
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (!y || !m || !d) return ymd;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(includeYear ? { year: 'numeric' } : {}),
+    timeZone: 'UTC',
+  });
+}
+
+// Format a goal's inclusive date range (e.g. "12 Dec – 17 Dec 2026" or "8 Dec 2026").
+export function formatGoalDateRange(goal, timeZone) {
+  if (!goal) return null;
+  const endYmd = extractDateOnly(goal.end_date, timeZone) || extractDateOnly(goal.deadline_at, timeZone);
+  if (!endYmd) return null;
+  const startYmd = extractDateOnly(goal.start_date, timeZone);
+  if (!startYmd || startYmd === endYmd) {
+    return formatDateOnly(endYmd, { includeYear: true });
+  }
+  const sameYear = startYmd.slice(0, 4) === endYmd.slice(0, 4);
+  return `${formatDateOnly(startYmd, { includeYear: !sameYear })} – ${formatDateOnly(endYmd, { includeYear: true })}`;
+}
+
+// Detect whether a deadline timestamp represents a Full Day (23:59 / 00:00) in the user's timezone.
+export function isFullDayDeadline(deadlineAt, timeZone) {
+  if (!deadlineAt) return true;
+  const s = String(deadlineAt);
+  if (timeZone) {
+    const localHm = isoToLocalInput(s, timeZone).slice(11, 16);
+    if (localHm === '23:59' || localHm === '00:00') return true;
+  }
+  return s.includes('23:59:00') || s.includes('23:59:59') || s.includes('00:00:00');
+}

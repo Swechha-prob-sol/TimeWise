@@ -18,6 +18,7 @@ import { useAsync } from '../hooks/useAsync.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
 import { PriorityBadge } from '../components/ui/Bits.jsx';
 import { Spinner, EmptyState } from '../components/ui/States.jsx';
+import { formatGoalDateRange, formatDeadline } from '../utils/time.js';
 
 export default function CountdownWallPage() {
   const { user } = useAuth();
@@ -232,6 +233,11 @@ export default function CountdownWallPage() {
                     <h2 className="text-base font-bold text-ink tracking-tight line-clamp-1">
                       {goal.title}
                     </h2>
+                    {formatGoalDateRange(goal, tz) && (
+                      <p className="mt-0.5 text-[11px] font-semibold text-rose-500">
+                        {formatGoalDateRange(goal, tz)}
+                      </p>
+                    )}
                     {goal.description && (
                       <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{goal.description}</p>
                     )}
@@ -305,8 +311,14 @@ export default function CountdownWallPage() {
                 )}
                 <div className="flex items-center gap-3 text-xs text-muted pt-1">
                   <span>Progress: {goal.progress}%</span>
+                  {formatGoalDateRange(goal, tz) && (
+                    <>
+                      <span>•</span>
+                      <span className="font-semibold text-rose-500">{formatGoalDateRange(goal, tz)}</span>
+                    </>
+                  )}
                   <span>•</span>
-                  <span>Deadline: {new Date(goal.deadline_at).toLocaleString()}</span>
+                  <span>Deadline: {formatDeadline(goal.deadline_at, tz)}</span>
                 </div>
               </div>
 
