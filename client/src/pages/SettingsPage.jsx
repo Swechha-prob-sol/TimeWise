@@ -97,7 +97,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5 sm:space-y-6">
       <div>
-        <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+        <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 bg-clip-text text-xl font-bold tracking-tight text-transparent sm:text-2xl">
           Settings & Customization
         </h1>
         <p className="mt-0.5 text-xs font-medium text-muted sm:text-sm">Manage profile, timezone, categories, and theme appearance.</p>

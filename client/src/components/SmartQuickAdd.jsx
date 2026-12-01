@@ -196,7 +196,7 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
       {!compact && (
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-100 to-violet-100 text-indigo-600 dark:from-indigo-900/40 dark:to-violet-900/40 dark:text-indigo-400">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-pink-100 text-rose-600 dark:from-rose-900/40 dark:to-pink-900/40 dark:text-rose-400">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
@@ -269,7 +269,7 @@ export default function SmartQuickAdd({ onCreated, compact = false }) {
               key={ex}
               type="button"
               onClick={() => setText(ex)}
-              className="neu-pill !min-h-[28px] !px-2.5 !text-[11px] transition hover:shadow-neu-inset"
+              className="neu-pill !min-h-[34px] max-w-full whitespace-normal text-left !px-2.5 !py-1 !text-[11px] transition hover:shadow-neu-inset"
             >
               {ex}
             </button>

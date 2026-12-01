@@ -286,15 +286,15 @@ export default function DigitalCountdown({
     }
 
     return (
-      <div className={`inline-flex items-center gap-2 rounded-2xl border ${currentTheme.border} bg-gradient-to-r ${currentTheme.cardBg} px-3 py-1.5 backdrop-blur-md ${currentTheme.glow}`}>
+      <div className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border ${currentTheme.border} bg-gradient-to-r ${currentTheme.cardBg} px-2.5 py-1.5 backdrop-blur-md ${currentTheme.glow}`}>
         <span className="text-xs">{currentTheme.flowerColor}</span>
-        <div className="flex items-center gap-1 font-digital text-xs font-black tracking-wider">
+        <div className="flex items-center gap-1 font-digital text-xs font-black tracking-wide">
           <span className={`tabular-nums ${currentTheme.digitText} ${currentTheme.digitGlow}`}>
             {time.days > 0 ? `${time.days}d ` : ''}
             {pad(time.hours)}:{pad(time.minutes)}:{pad(time.seconds)}
           </span>
         </div>
-        <span className={`rounded-full px-1.5 py-0.2 text-[9px] font-bold ${statusInfo.badgeColor}`}>
+        <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${statusInfo.badgeColor}`}>
           {time.isOverdue ? 'Overdue' : statusInfo.label}
         </span>
       </div>
@@ -339,7 +339,7 @@ export default function DigitalCountdown({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border ${currentTheme.border} bg-gradient-to-br ${currentTheme.cardBg} p-4 sm:p-5 backdrop-blur-md ${currentTheme.glow} transition-all duration-300`}
+      className={`relative w-full max-w-full overflow-hidden rounded-2xl sm:rounded-3xl border ${currentTheme.border} bg-gradient-to-br ${currentTheme.cardBg} p-3 sm:p-5 backdrop-blur-md ${currentTheme.glow} transition-all duration-300`}
     >
       {/* Decorative Floral Background Watermark */}
       <span className="pointer-events-none absolute -right-3 -top-3 text-4xl opacity-15 select-none">
@@ -347,85 +347,85 @@ export default function DigitalCountdown({
       </span>
 
       {/* Header: Label & Status Badge */}
-      <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-rose-200/40 dark:border-white/5">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs animate-pulse">🌸</span>
-          <span className="text-[10px] sm:text-[11px] font-black tracking-widest text-ink/75 dark:text-ink uppercase">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2.5 border-b border-rose-200/40 dark:border-white/5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-xs animate-pulse shrink-0">🌸</span>
+          <span className="truncate text-[10px] sm:text-[11px] font-black tracking-wider text-ink/75 dark:text-ink uppercase">
             {time?.isOverdue ? 'TIME OVERDUE' : label}
           </span>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-xs ${statusInfo.badgeColor}`}>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-black tracking-wider uppercase shadow-xs ${statusInfo.badgeColor}`}>
           {time?.isOverdue ? 'OVERDUE' : statusInfo.label}
         </span>
       </div>
 
       {/* Main Digital Pods: [ DAYS ] [ HOURS ] [ MINS ] [ SECS ] */}
-      <div className="my-2 grid grid-cols-4 gap-2 sm:gap-3">
+      <div className="my-1.5 grid grid-cols-4 gap-1.5 sm:gap-3">
         {/* DAYS POD */}
-        <div className="flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center">
           <div
-            className={`relative flex w-full flex-col items-center justify-center rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} py-2 sm:py-3 transition-transform duration-150 hover:scale-[1.02]`}
+            className={`relative flex w-full flex-col items-center justify-center rounded-xl sm:rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} px-1 py-1.5 sm:py-3 transition-transform duration-150`}
           >
             {/* Top Gloss Highlight */}
-            <div className="pointer-events-none absolute inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
+            <div className="pointer-events-none absolute inset-x-1.5 sm:inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
             <span
-              className={`font-digital ${isLg ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-black tabular-nums tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
+              className={`font-digital ${isLg ? 'text-xl min-[360px]:text-2xl sm:text-4xl' : 'text-lg min-[360px]:text-xl sm:text-3xl'} font-black tabular-nums tracking-normal sm:tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
             >
               {time ? pad(time.days) : '00'}
             </span>
           </div>
-          <span className={`mt-1.5 text-[9px] sm:text-[10px] font-bold tracking-widest uppercase ${currentTheme.subText}`}>
+          <span className={`mt-1 text-[8px] min-[360px]:text-[9px] sm:text-[10px] font-bold tracking-wider uppercase ${currentTheme.subText}`}>
             DAYS
           </span>
         </div>
 
         {/* HOURS POD */}
-        <div className="flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center">
           <div
-            className={`relative flex w-full flex-col items-center justify-center rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} py-2 sm:py-3 transition-transform duration-150 hover:scale-[1.02]`}
+            className={`relative flex w-full flex-col items-center justify-center rounded-xl sm:rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} px-1 py-1.5 sm:py-3 transition-transform duration-150`}
           >
-            <div className="pointer-events-none absolute inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
+            <div className="pointer-events-none absolute inset-x-1.5 sm:inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
             <span
-              className={`font-digital ${isLg ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-black tabular-nums tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
+              className={`font-digital ${isLg ? 'text-xl min-[360px]:text-2xl sm:text-4xl' : 'text-lg min-[360px]:text-xl sm:text-3xl'} font-black tabular-nums tracking-normal sm:tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
             >
               {time ? pad(time.hours) : '00'}
             </span>
           </div>
-          <span className={`mt-1.5 text-[9px] sm:text-[10px] font-bold tracking-widest uppercase ${currentTheme.subText}`}>
+          <span className={`mt-1 text-[8px] min-[360px]:text-[9px] sm:text-[10px] font-bold tracking-wider uppercase ${currentTheme.subText}`}>
             HOURS
           </span>
         </div>
 
         {/* MINS POD */}
-        <div className="flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center">
           <div
-            className={`relative flex w-full flex-col items-center justify-center rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} py-2 sm:py-3 transition-transform duration-150 hover:scale-[1.02]`}
+            className={`relative flex w-full flex-col items-center justify-center rounded-xl sm:rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} px-1 py-1.5 sm:py-3 transition-transform duration-150`}
           >
-            <div className="pointer-events-none absolute inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
+            <div className="pointer-events-none absolute inset-x-1.5 sm:inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
             <span
-              className={`font-digital ${isLg ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-black tabular-nums tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
+              className={`font-digital ${isLg ? 'text-xl min-[360px]:text-2xl sm:text-4xl' : 'text-lg min-[360px]:text-xl sm:text-3xl'} font-black tabular-nums tracking-normal sm:tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
             >
               {time ? pad(time.minutes) : '00'}
             </span>
           </div>
-          <span className={`mt-1.5 text-[9px] sm:text-[10px] font-bold tracking-widest uppercase ${currentTheme.subText}`}>
+          <span className={`mt-1 text-[8px] min-[360px]:text-[9px] sm:text-[10px] font-bold tracking-wider uppercase ${currentTheme.subText}`}>
             MINS
           </span>
         </div>
 
         {/* SECS POD */}
-        <div className="flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center">
           <div
-            className={`relative flex w-full flex-col items-center justify-center rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} py-2 sm:py-3 transition-transform duration-150 hover:scale-[1.02]`}
+            className={`relative flex w-full flex-col items-center justify-center rounded-xl sm:rounded-2xl border ${currentTheme.digitBorder} ${currentTheme.digitBox} ${currentTheme.digitShadow} px-1 py-1.5 sm:py-3 transition-transform duration-150`}
           >
-            <div className="pointer-events-none absolute inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
+            <div className="pointer-events-none absolute inset-x-1.5 sm:inset-x-2 top-1 h-[2px] rounded-full bg-white/80 dark:bg-white/20" />
             <span
-              className={`font-digital ${isLg ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'} font-black tabular-nums tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
+              className={`font-digital ${isLg ? 'text-xl min-[360px]:text-2xl sm:text-4xl' : 'text-lg min-[360px]:text-xl sm:text-3xl'} font-black tabular-nums tracking-normal sm:tracking-wider ${currentTheme.digitText} ${currentTheme.digitGlow}`}
             >
               {time ? pad(time.seconds) : '00'}
             </span>
           </div>
-          <span className={`mt-1.5 text-[9px] sm:text-[10px] font-bold tracking-widest uppercase ${currentTheme.subText}`}>
+          <span className={`mt-1 text-[8px] min-[360px]:text-[9px] sm:text-[10px] font-bold tracking-wider uppercase ${currentTheme.subText}`}>
             SECS
           </span>
         </div>
@@ -433,12 +433,12 @@ export default function DigitalCountdown({
 
       {/* Footer: DEADLINE: 12 DEC 2026, 09:15 */}
       {formattedDeadline && showDeadline && (
-        <div className="mt-3.5 flex items-center justify-between border-t border-rose-200/50 pt-2.5 text-[10px] sm:text-[11px] font-bold text-muted dark:border-white/5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 border-t border-rose-200/50 pt-2 text-[10px] sm:text-[11px] font-bold text-muted dark:border-white/5">
           <span className="flex items-center gap-1 uppercase tracking-wider">
-            <Clock className="h-3 w-3 text-rose-500" />
+            <Clock className="h-3 w-3 text-rose-500 shrink-0" />
             DEADLINE
           </span>
-          <span className="font-digital tracking-wider text-ink dark:text-rose-200">
+          <span className="font-digital tracking-wide text-ink dark:text-rose-200">
             {formattedDeadline}
           </span>
         </div>

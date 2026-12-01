@@ -84,7 +84,7 @@ export default function CountdownWallPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-2xl animate-pulse">🌸</span>
-            <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-500 bg-clip-text text-xl font-extrabold tracking-tight text-transparent dark:from-rose-400 dark:via-pink-400 dark:to-indigo-400 sm:text-2xl">
+            <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 bg-clip-text text-xl font-extrabold tracking-tight text-transparent sm:text-2xl">
               Digital Countdown Wall
             </h1>
           </div>

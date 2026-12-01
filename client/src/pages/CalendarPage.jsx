@@ -44,8 +44,9 @@ export default function CalendarPage() {
   const [activeItem, setActiveItem] = useState(null);
   // Selected date agenda modal state
   const [selectedDate, setSelectedDate] = useState(null);
-
   const tz = user.timezone;
+  // Inline selected-date agenda below calendar (defaults to today)
+  const [agendaDateStr, setAgendaDateStr] = useState(() => extractDateOnly(new Date().toISOString(), tz));
 
   // Fetch categories for filtering
   const { data: catData } = useAsync(() => categoryApi.list(), []);
@@ -142,24 +143,34 @@ export default function CalendarPage() {
     setActiveItem(info.event.extendedProps);
   };
 
-  // Date cell click -> quick add on that date or open day agenda
-  const handleDateClick = (info) => {
-    const itemsOnDate = feedItems.filter((i) => {
+  // Helper to get items for a given YYYY-MM-DD date string (including multi-day ranges)
+  const getItemsForDate = (dateStr) =>
+    feedItems.filter((i) => {
+      if (selectedType !== 'all' && i.type !== selectedType) return false;
       const startYmd = extractDateOnly(i.start, tz);
       if (!startYmd) return false;
       if (i.allDay && i.end) {
         const endYmd = extractDateOnly(i.end, tz);
         if (endYmd > startYmd) {
-          return info.dateStr >= startYmd && info.dateStr < endYmd;
+          return dateStr >= startYmd && dateStr < endYmd;
         }
       }
-      return startYmd === info.dateStr;
+      return startYmd === dateStr;
     });
 
-    if (itemsOnDate.length > 0) {
-      setSelectedDate({ dateStr: info.dateStr, items: itemsOnDate });
-    } else {
-      openQuickAdd('task', { due_at: `${info.dateStr}T10:00` });
+  const agendaItems = agendaDateStr ? getItemsForDate(agendaDateStr) : [];
+
+  // Date cell click -> update inline agenda below calendar (and open modal on desktop if items exist)
+  const handleDateClick = (info) => {
+    setAgendaDateStr(info.dateStr);
+    const itemsOnDate = getItemsForDate(info.dateStr);
+
+    if (window.innerWidth >= 768) {
+      if (itemsOnDate.length > 0) {
+        setSelectedDate({ dateStr: info.dateStr, items: itemsOnDate });
+      } else {
+        openQuickAdd('task', { due_at: `${info.dateStr}T10:00` });
+      }
     }
   };
 
@@ -216,13 +227,13 @@ export default function CalendarPage() {
 
           {/* Navigation Controls */}
           <div className="flex items-center gap-1 rounded-2xl bg-surface p-1 shadow-neu">
-            <button onClick={handlePrev} className="btn-ghost !min-h-[30px] !w-7 !p-0" aria-label="Previous">
+            <button onClick={handlePrev} className="btn-ghost !min-h-[38px] !w-9 !p-0" aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button onClick={handleToday} className="px-2.5 py-1 text-xs font-bold text-muted hover:text-ink">
+            <button onClick={handleToday} className="min-h-[38px] px-2.5 py-1 text-xs font-bold text-muted hover:text-ink">
               Today
             </button>
-            <button onClick={handleNext} className="btn-ghost !min-h-[30px] !w-7 !p-0" aria-label="Next">
+            <button onClick={handleNext} className="btn-ghost !min-h-[38px] !w-9 !p-0" aria-label="Next">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -235,16 +246,13 @@ export default function CalendarPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="clay-card flex flex-wrap items-center justify-between gap-2 p-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter className="h-4 w-4 text-muted" />
-          <span className="text-xs font-semibold text-muted">Filters:</span>
-
+      <div className="clay-card flex flex-col gap-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-3.5">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3 sm:flex sm:flex-wrap sm:items-center">
           {/* Category Filter */}
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
+            className="input !min-h-[40px] !py-0 !text-xs w-full sm:!w-auto"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -258,7 +266,7 @@ export default function CalendarPage() {
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
+            className="input !min-h-[40px] !py-0 !text-xs w-full sm:!w-auto"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -271,7 +279,7 @@ export default function CalendarPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="input !min-h-[34px] !py-0 !text-xs !w-auto"
+            className="input !min-h-[40px] !py-0 !text-xs w-full sm:!w-auto"
           >
             <option value="all">All Types</option>
             <option value="goal">🎯 Goals</option>
@@ -282,7 +290,7 @@ export default function CalendarPage() {
         </div>
 
         {/* Legend */}
-        <div className="hidden items-center gap-3 text-xs font-medium text-muted md:flex">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-medium text-muted">
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-400" /> Goal</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Task</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Milestone</span>
@@ -291,7 +299,7 @@ export default function CalendarPage() {
       </div>
 
       {/* Calendar Canvas */}
-      <div className="calendar-container clay-card p-3 sm:p-5">
+      <div className="calendar-container clay-card overflow-hidden p-2 sm:p-5">
         <FullCalendar
           ref={calendarRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -306,13 +314,69 @@ export default function CalendarPage() {
           datesSet={handleDatesSet}
           events={filteredEvents}
           height="auto"
-          dayMaxEvents={3}
+          dayMaxEvents={2}
           eventTimeFormat={{
             hour: '2-digit',
             minute: '2-digit',
             meridiem: 'short',
           }}
         />
+      </div>
+
+      {/* Selected-Date Agenda Panel (always visible below calendar for effortless mobile tapping) */}
+      <div className="clay-card p-3.5 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-ink">
+              🌸 Agenda · {agendaDateStr ? formatDateOnly(agendaDateStr) : 'Today'}
+            </h2>
+            <p className="text-[11px] text-muted">
+              {agendaItems.length === 0
+                ? 'Tap any date on the calendar to inspect or add items.'
+                : `${agendaItems.length} item${agendaItems.length > 1 ? 's' : ''} scheduled`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openQuickAdd('smart')}
+            className="btn-primary !min-h-[38px] !px-3 !text-xs shrink-0"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add
+          </button>
+        </div>
+
+        {agendaItems.length > 0 && (
+          <div className="space-y-2">
+            {agendaItems.map((item) => {
+              const colors = TYPE_COLORS[item.type] || { bg: '#fb7185' };
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveItem(item)}
+                  className="clay-card-interactive flex w-full items-center justify-between gap-2.5 p-3 text-left transition"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: colors.bg }}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs sm:text-sm font-semibold text-ink">{item.title}</p>
+                      <p className="text-[11px] text-muted capitalize">
+                        {item.type} ·{' '}
+                        {item.allDay
+                          ? 'Full Day'
+                          : new Date(item.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  </div>
+                  <PriorityBadge priority={item.priority} />
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Event / Goal / Task Detail Modal */}

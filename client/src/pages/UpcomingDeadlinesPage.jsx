@@ -139,8 +139,8 @@ export default function UpcomingDeadlinesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <CalendarClock className="h-6 w-6 text-indigo-500" />
-            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-xl font-bold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400 sm:text-2xl">
+            <CalendarClock className="h-6 w-6 text-rose-500" />
+            <h1 className="bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 bg-clip-text text-xl font-bold tracking-tight text-transparent sm:text-2xl">
               Upcoming Deadlines
             </h1>
           </div>

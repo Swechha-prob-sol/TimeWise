@@ -16,5 +16,5 @@ export const NAV_ITEMS = [
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
-// Shown in the phone bottom bar (the rest live in the hamburger drawer).
-export const BOTTOM_ITEMS = ['/', '/goals', '/ai-tools', '/tasks', '/calendar'];
+// Shown in the phone bottom bar (the rest live in the More drawer).
+export const BOTTOM_ITEMS = ['/', '/goals', '/calendar', '/ai-tools'];

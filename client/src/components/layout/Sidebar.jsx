@@ -14,7 +14,7 @@ import SidebarCustomizerModal from './SidebarCustomizerModal.jsx';
 export function Logo({ collapsed = false }) {
   return (
     <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'}`}>
-      <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-400 via-pink-400 to-indigo-500 text-white shadow-[0_6px_16px_-4px_rgba(244,63,94,0.4),inset_0_1px_1px_rgba(255,255,255,0.7)]">
+      <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 via-pink-500 to-rose-400 text-white shadow-[0_6px_16px_-4px_rgba(244,63,94,0.4),inset_0_1px_1px_rgba(255,255,255,0.7)]">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v4l2.5 1.5" />

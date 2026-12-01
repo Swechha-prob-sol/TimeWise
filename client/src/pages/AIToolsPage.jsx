@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Bot, Plus, Sparkles, Clock, AlertCircle, CheckCircle2,
-  Trash2, Edit, RefreshCw, Calendar, Mail, FileText, ExternalLink, Filter
+  Trash2, Edit, RefreshCw, Calendar, Mail, FileText, ExternalLink, Filter,
+  ChevronDown, ChevronUp
 } from 'lucide-react';
 import { aiToolsApi, smartAddApi } from '../services/api.js';
 import DigitalCountdown from '../components/DigitalCountdown.jsx';
+import { Modal } from '../components/ui/Modal.jsx';
 
 export default function AIToolsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,6 +25,10 @@ export default function AIToolsPage() {
   const [editingAccount, setEditingAccount] = useState(null);
   const [quotaPasteInput, setQuotaPasteInput] = useState('');
   const [quotaPasteStatus, setQuotaPasteStatus] = useState(null);
+  const [collapsedTools, setCollapsedTools] = useState({});
+
+  const toggleToolCollapse = (id) =>
+    setCollapsedTools((prev) => ({ ...prev, [id]: !prev[id] }));
 
   // Add Tool form state
   const [toolName, setToolName] = useState('');
@@ -321,57 +327,48 @@ export default function AIToolsPage() {
       </div>
 
       {/* Tool Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setSearchParams({})}
-          className={`rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
+          className={`rounded-2xl px-3.5 py-2 text-xs font-bold transition min-h-[40px] ${
             !activeToolParam
               ? 'clay-sakura text-rose-700 dark:text-rose-200 shadow-sm'
               : 'btn-ghost text-muted hover:text-ink'
           }`}
         >
-          All Accounts ({accounts.length})
+          All Tools ({accounts.length})
         </button>
         {tools.map((t) => (
-          <div key={t.id} className="relative group flex items-center">
-            <button
-              type="button"
-              onClick={() => setSearchParams({ tool: String(t.id) })}
-              className={`flex items-center gap-2 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
-                activeToolParam === String(t.id)
-                  ? 'clay-sakura text-rose-700 dark:text-rose-200 shadow-sm'
-                  : 'btn-ghost text-muted hover:text-ink'
-              }`}
-            >
-              <div
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: t.color || '#ec4899' }}
-              />
-              <span>{t.name}</span>
-              <span className="rounded-full bg-surface/80 px-1.5 py-0.2 text-[10px] text-muted">
-                {t.account_count || 0}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDeleteTool(t.id, t.name)}
-              title="Delete AI Tool"
-              className="hidden group-hover:block ml-1 rounded-lg p-1 text-muted hover:text-rose-600"
-            >
-              <Trash2 className="h-3 w-3" />
-            </button>
-          </div>
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setSearchParams({ tool: String(t.id) })}
+            className={`flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition min-h-[40px] ${
+              activeToolParam === String(t.id)
+                ? 'clay-sakura text-rose-700 dark:text-rose-200 shadow-sm'
+                : 'btn-ghost text-muted hover:text-ink'
+            }`}
+          >
+            <div
+              className="h-2.5 w-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: t.color || '#ec4899' }}
+            />
+            <span className="truncate max-w-[120px]">{t.name}</span>
+            <span className="rounded-full bg-surface/80 px-1.5 py-0.2 text-[10px] text-muted">
+              {t.account_count || 0}
+            </span>
+          </button>
         ))}
       </div>
 
-      {/* Accounts List Cards */}
-      {filteredAccounts.length === 0 ? (
-        <div className="rounded-3xl border border-line/60 bg-surface/50 p-12 text-center shadow-clay">
+      {/* Collapsible AI Tools & Accounts */}
+      {tools.length === 0 && filteredAccounts.length === 0 ? (
+        <div className="rounded-3xl border border-line/60 bg-surface/50 p-8 sm:p-12 text-center shadow-clay">
           <span className="text-4xl">🌸</span>
-          <h3 className="mt-2 text-sm font-bold text-ink">No AI Tool Accounts Found</h3>
+          <h3 className="mt-2 text-sm font-bold text-ink">No AI Tools or Accounts Found</h3>
           <p className="mt-1 text-xs text-muted max-w-sm mx-auto">
-            Get started by adding your first account or typing "Add Antigravity" / "Add Cursor" in the smart input!
+            Get started by adding your first tool/account or typing "Add Antigravity" / "Add Cursor" in Smart Quick Add!
           </p>
           <button
             type="button"
@@ -379,297 +376,360 @@ export default function AIToolsPage() {
               if (tools.length > 0) setAccToolId(String(tools[0].id));
               setAddAccountModalOpen(true);
             }}
-            className="mt-4 clay-sakura inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-200"
+            className="mt-4 clay-sakura inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-200"
           >
             <Plus className="h-3.5 w-3.5" />
             Add First Account
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredAccounts.map((acc) => (
-            <div
-              key={acc.id}
-              className="relative rounded-3xl border border-line/60 bg-surface/80 p-5 shadow-clay transition duration-150 hover:shadow-clay-hover"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="grid h-8 w-8 place-items-center rounded-xl text-white font-bold text-xs shadow-xs"
-                    style={{ backgroundColor: acc.tool_color || '#ec4899' }}
-                  >
-                    {acc.tool_name?.slice(0, 1).toUpperCase() || 'A'}
+        <div className="space-y-4">
+          {tools
+            .filter((t) => !activeToolParam || String(t.id) === activeToolParam)
+            .map((tool) => {
+              const toolAccounts = accounts.filter((a) => a.tool_id === tool.id);
+              const isCollapsed = Boolean(collapsedTools[tool.id]);
+              return (
+                <div
+                  key={tool.id}
+                  className="clay-card overflow-hidden p-3.5 sm:p-5 space-y-3"
+                >
+                  {/* Collapsible Tool Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleToolCollapse(tool.id)}
+                      className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 text-left"
+                    >
+                      <div
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white font-bold text-sm shadow-xs"
+                        style={{ backgroundColor: tool.color || '#ec4899' }}
+                      >
+                        {tool.name?.slice(0, 1).toUpperCase() || 'A'}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <h2 className="truncate text-base font-bold text-ink">{tool.name}</h2>
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                            {toolAccounts.length} {toolAccounts.length === 1 ? 'account' : 'accounts'}
+                          </span>
+                        </div>
+                        {tool.description && (
+                          <p className="truncate text-[11px] text-muted">{tool.description}</p>
+                        )}
+                      </div>
+                      {isCollapsed ? (
+                        <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+                      ) : (
+                        <ChevronUp className="h-4 w-4 shrink-0 text-muted" />
+                      )}
+                    </button>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccToolId(String(tool.id));
+                          setAddAccountModalOpen(true);
+                        }}
+                        className="clay-sakura inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-200"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTool(tool.id, tool.name)}
+                        title="Delete AI Tool"
+                        aria-label={`Delete ${tool.name}`}
+                        className="btn-ghost h-9 w-9 !min-h-0 !px-0 rounded-xl text-muted hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-ink">{acc.label || acc.email.split('@')[0]}</h3>
-                    <p className="text-[11px] text-muted flex items-center gap-1">
-                      <Mail className="h-3 w-3" />
-                      {acc.email}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => openEditAccount(acc)}
-                    className="rounded-xl p-1 text-muted hover:text-ink hover:bg-subtle"
-                    title="Edit account"
-                  >
-                    <Edit className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteAccount(acc.id)}
-                    className="rounded-xl p-1 text-muted hover:text-rose-600 hover:bg-rose-50"
-                    title="Delete account"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
+                  {/* Tool Accounts List */}
+                  {!isCollapsed && (
+                    toolAccounts.length === 0 ? (
+                      <p className="rounded-2xl bg-subtle/50 p-3 text-center text-xs text-muted">
+                        No accounts yet for {tool.name}. Tap + Add to connect one.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 pt-1">
+                        {toolAccounts.map((acc) => {
+                          const refreshMs = acc.refresh_at ? new Date(acc.refresh_at).getTime() : null;
+                          const isReady = refreshMs && refreshMs <= Date.now();
+                          const isSoon = refreshMs && refreshMs > Date.now() && refreshMs - Date.now() < 86400000;
+                          return (
+                            <div
+                              key={acc.id}
+                              className="rounded-2xl border border-line/60 bg-surface/90 p-3.5 sm:p-4 shadow-sm space-y-3 min-w-0"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <h3 className="truncate text-sm font-bold text-ink">
+                                      {acc.label || acc.email.split('@')[0]}
+                                    </h3>
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                        isReady
+                                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                          : isSoon
+                                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                                          : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                      }`}
+                                    >
+                                      {isReady ? 'Ready' : isSoon ? 'Soon' : 'Active'}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 truncate text-[11px] text-muted flex items-center gap-1">
+                                    <Mail className="h-3 w-3 shrink-0" />
+                                    <span className="truncate">{acc.email}</span>
+                                  </p>
+                                  {acc.refresh_at && (
+                                    <p className="mt-1 text-[11px] text-muted flex items-center gap-1">
+                                      <Clock className="h-3 w-3 shrink-0 text-rose-400" />
+                                      <span>{new Date(acc.refresh_at).toLocaleString()}</span>
+                                    </p>
+                                  )}
+                                </div>
 
-              {/* Digital Countdown Watch */}
-              <div className="mt-4 pt-3 border-t border-line/50">
-                <DigitalCountdown
-                  targetDate={acc.refresh_at}
-                  label="QUOTA REFRESH IN"
-                  size="md"
-                />
-              </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditAccount(acc)}
+                                    className="btn-ghost h-9 w-9 !min-h-0 !px-0 rounded-xl text-muted hover:text-ink"
+                                    title="Edit account"
+                                    aria-label="Edit account"
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteAccount(acc.id)}
+                                    className="btn-ghost h-9 w-9 !min-h-0 !px-0 rounded-xl text-muted hover:text-rose-600"
+                                    title="Delete account"
+                                    aria-label="Delete account"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </div>
 
-              {/* Notes */}
-              {acc.notes && (
-                <div className="mt-3 rounded-xl bg-subtle/60 p-2.5 text-[11px] text-muted">
-                  <p className="line-clamp-2">{acc.notes}</p>
+                              <DigitalCountdown
+                                targetDate={acc.refresh_at}
+                                label="QUOTA REFRESH IN"
+                                size="md"
+                              />
+
+                              {acc.notes && (
+                                <div className="rounded-xl bg-subtle/60 p-2.5 text-[11px] text-muted">
+                                  <p className="line-clamp-2">{acc.notes}</p>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+              );
+            })}
         </div>
       )}
 
       {/* Add AI Tool Modal */}
-      {addToolModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl bg-surface border border-rose-200/60 p-6 shadow-pop dark:border-rose-900/40">
-            <h3 className="text-base font-bold text-ink">🌸 Add New AI Tool</h3>
-            <form onSubmit={handleCreateTool} className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Tool Name</label>
-                <input
-                  type="text"
-                  required
-                  value={toolName}
-                  onChange={(e) => setToolName(e.target.value)}
-                  placeholder="e.g. Antigravity, Cursor, Claude..."
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Brand Color</label>
-                <input
-                  type="color"
-                  value={toolColor}
-                  onChange={(e) => setToolColor(e.target.value)}
-                  className="h-8 w-16 cursor-pointer rounded-lg border border-line p-1"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Description (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={toolDescription}
-                  onChange={(e) => setToolDescription(e.target.value)}
-                  placeholder="Notes or workspace details..."
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-line/60">
-                <button
-                  type="button"
-                  onClick={() => setAddToolModalOpen(false)}
-                  className="btn-ghost rounded-xl px-4 py-2 text-xs font-semibold text-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="clay-sakura rounded-xl px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-200"
-                >
-                  Create Tool
-                </button>
-              </div>
-            </form>
+      <Modal open={addToolModalOpen} onClose={() => setAddToolModalOpen(false)} title="🌸 Add New AI Tool">
+        <form onSubmit={handleCreateTool} className="space-y-4">
+          <div>
+            <label className="label">Tool Name</label>
+            <input
+              type="text"
+              required
+              value={toolName}
+              onChange={(e) => setToolName(e.target.value)}
+              placeholder="e.g. Antigravity, Cursor, Claude..."
+              className="input"
+            />
           </div>
-        </div>
-      )}
+          <div>
+            <label className="label">Brand Color</label>
+            <input
+              type="color"
+              value={toolColor}
+              onChange={(e) => setToolColor(e.target.value)}
+              className="h-11 w-20 cursor-pointer rounded-xl border border-line p-1"
+            />
+          </div>
+          <div>
+            <label className="label">Description (Optional)</label>
+            <textarea
+              rows={2}
+              value={toolDescription}
+              onChange={(e) => setToolDescription(e.target.value)}
+              placeholder="Notes or workspace details..."
+              className="input !h-auto py-2.5"
+            />
+          </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-line/60">
+            <button type="button" onClick={() => setAddToolModalOpen(false)} className="btn-ghost w-full sm:w-auto">
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary w-full sm:w-auto">
+              Create Tool
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Add Account Modal */}
-      {addAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl bg-surface border border-rose-200/60 p-6 shadow-pop dark:border-rose-900/40">
-            <h3 className="text-base font-bold text-ink">🌸 Add AI Tool Account</h3>
-            <form onSubmit={handleCreateAccount} className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">AI Tool</label>
-                <select
-                  required
-                  value={accToolId}
-                  onChange={(e) => setAccToolId(e.target.value)}
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                >
-                  {tools.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={accEmail}
-                  onChange={(e) => setAccEmail(e.target.value)}
-                  placeholder="user@example.com"
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Account Label (Optional)</label>
-                <input
-                  type="text"
-                  value={accLabel}
-                  onChange={(e) => setAccLabel(e.target.value)}
-                  placeholder="e.g. Work Pro, Personal, Dummy 01"
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Refresh Date</label>
-                  <input
-                    type="date"
-                    value={accDate}
-                    onChange={(e) => setAccDate(e.target.value)}
-                    className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Refresh Time</label>
-                  <input
-                    type="time"
-                    value={accTime}
-                    onChange={(e) => setAccTime(e.target.value)}
-                    className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Notes (Optional)</label>
-                <textarea
-                  rows={2}
-                  value={accNotes}
-                  onChange={(e) => setAccNotes(e.target.value)}
-                  placeholder="Quota limits, tiers, reset notes..."
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-line/60">
-                <button
-                  type="button"
-                  onClick={() => setAddAccountModalOpen(false)}
-                  className="btn-ghost rounded-xl px-4 py-2 text-xs font-semibold text-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="clay-sakura rounded-xl px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-200"
-                >
-                  Save Account
-                </button>
-              </div>
-            </form>
+      <Modal open={addAccountModalOpen} onClose={() => setAddAccountModalOpen(false)} title="🌸 Add AI Tool Account">
+        <form onSubmit={handleCreateAccount} className="space-y-4">
+          <div>
+            <label className="label">AI Tool</label>
+            <select
+              required
+              value={accToolId}
+              onChange={(e) => setAccToolId(e.target.value)}
+              className="input"
+            >
+              {tools.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-      )}
+          <div>
+            <label className="label">Email Address</label>
+            <input
+              type="email"
+              required
+              value={accEmail}
+              onChange={(e) => setAccEmail(e.target.value)}
+              placeholder="user@example.com"
+              className="input"
+            />
+          </div>
+          <div>
+            <label className="label">Account Label (Optional)</label>
+            <input
+              type="text"
+              value={accLabel}
+              onChange={(e) => setAccLabel(e.target.value)}
+              placeholder="e.g. Work Pro, Personal, Dummy 01"
+              className="input"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label">Refresh Date</label>
+              <input
+                type="date"
+                value={accDate}
+                onChange={(e) => setAccDate(e.target.value)}
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="label">Refresh Time</label>
+              <input
+                type="time"
+                value={accTime}
+                onChange={(e) => setAccTime(e.target.value)}
+                className="input"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="label">Notes (Optional)</label>
+            <textarea
+              rows={2}
+              value={accNotes}
+              onChange={(e) => setAccNotes(e.target.value)}
+              placeholder="Quota limits, tiers, reset notes..."
+              className="input !h-auto py-2.5"
+            />
+          </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-line/60">
+            <button type="button" onClick={() => setAddAccountModalOpen(false)} className="btn-ghost w-full sm:w-auto">
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary w-full sm:w-auto">
+              Save Account
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Edit Account Modal */}
-      {editAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl bg-surface border border-rose-200/60 p-6 shadow-pop dark:border-rose-900/40">
-            <h3 className="text-base font-bold text-ink">🌸 Edit Account: {editingAccount?.tool_name}</h3>
-            <form onSubmit={handleUpdateAccount} className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={accEmail}
-                  onChange={(e) => setAccEmail(e.target.value)}
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Label</label>
-                <input
-                  type="text"
-                  value={accLabel}
-                  onChange={(e) => setAccLabel(e.target.value)}
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Refresh Date</label>
-                  <input
-                    type="date"
-                    value={accDate}
-                    onChange={(e) => setAccDate(e.target.value)}
-                    className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Refresh Time</label>
-                  <input
-                    type="time"
-                    value={accTime}
-                    onChange={(e) => setAccTime(e.target.value)}
-                    className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Notes</label>
-                <textarea
-                  rows={2}
-                  value={accNotes}
-                  onChange={(e) => setAccNotes(e.target.value)}
-                  className="w-full rounded-2xl border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-rose-400 focus:outline-hidden"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-line/60">
-                <button
-                  type="button"
-                  onClick={() => setEditAccountModalOpen(false)}
-                  className="btn-ghost rounded-xl px-4 py-2 text-xs font-semibold text-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="clay-sakura rounded-xl px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-200"
-                >
-                  Save Changes
-                </button>
-              </div>
-            </form>
+      <Modal
+        open={editAccountModalOpen}
+        onClose={() => setEditAccountModalOpen(false)}
+        title={`🌸 Edit Account: ${editingAccount?.tool_name || ''}`}
+      >
+        <form onSubmit={handleUpdateAccount} className="space-y-4">
+          <div>
+            <label className="label">Email</label>
+            <input
+              type="email"
+              required
+              value={accEmail}
+              onChange={(e) => setAccEmail(e.target.value)}
+              className="input"
+            />
           </div>
-        </div>
-      )}
+          <div>
+            <label className="label">Label</label>
+            <input
+              type="text"
+              value={accLabel}
+              onChange={(e) => setAccLabel(e.target.value)}
+              className="input"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label">Refresh Date</label>
+              <input
+                type="date"
+                value={accDate}
+                onChange={(e) => setAccDate(e.target.value)}
+                className="input"
+              />
+            </div>
+            <div>
+              <label className="label">Refresh Time</label>
+              <input
+                type="time"
+                value={accTime}
+                onChange={(e) => setAccTime(e.target.value)}
+                className="input"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="label">Notes</label>
+            <textarea
+              rows={2}
+              value={accNotes}
+              onChange={(e) => setAccNotes(e.target.value)}
+              className="input !h-auto py-2.5"
+            />
+          </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-line/60">
+            <button type="button" onClick={() => setEditAccountModalOpen(false)} className="btn-ghost w-full sm:w-auto">
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary w-full sm:w-auto">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
